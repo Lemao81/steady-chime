@@ -7,6 +7,7 @@ const stored: Settings = {
   interval: 60,
   activeWindow: { start: 22 * 60, end: 2 * 60 },
   chimeSound: 'soft-bell',
+  chimeVolume: 40,
   vibrate: true,
   activityState: 'active',
 }
@@ -17,6 +18,7 @@ describe('parseSettings', () => {
       interval: 30,
       activeWindow: { start: 8 * 60, end: 22 * 60 },
       chimeSound: 'soft-bell',
+      chimeVolume: 70,
       vibrate: false,
       activityState: 'paused',
     })
@@ -55,6 +57,18 @@ describe('parseSettings', () => {
       chimeSound: DEFAULT_SETTINGS.chimeSound,
       activityState: DEFAULT_SETTINGS.activityState,
     })
+  })
+
+  test.each([
+    ['missing', undefined],
+    ['off-step', 65],
+    ['below the range', 0],
+    ['above the range', 110],
+    ['not a number', '70'],
+  ])('falls back to 70 %% for a %s Chime Volume and keeps the other fields', (_, chimeVolume) => {
+    const raw = JSON.stringify({ ...stored, chimeVolume })
+
+    expect(parseSettings(raw)).toEqual({ ...stored, chimeVolume: 70 })
   })
 
   test('rejects an Active Window off the 15 minute grid', () => {

@@ -33,6 +33,8 @@ export const CHIME_SOUND_FILES: Record<ChimeSound, string> = {
   'boom-piano': 'boom_piano.wav',
 }
 
+export const CHIME_VOLUMES = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100] as const
+
 export const CHIME_VIBRATION_PATTERN = [0, 250, 250, 250]
 
 export const CHIME_TIMEOUT_MS = 10_000
@@ -45,6 +47,7 @@ export const DEFAULT_SETTINGS: Settings = {
   interval: 30,
   activeWindow: { start: 8 * 60, end: 22 * 60 },
   chimeSound: 'soft-bell',
+  chimeVolume: 70,
   vibrate: false,
   activityState: 'paused',
 }

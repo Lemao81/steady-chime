@@ -1,4 +1,10 @@
-import { ACTIVITY_STATES, CHIME_SOUNDS, DEFAULT_SETTINGS, INTERVALS } from '@/constants'
+import {
+  ACTIVITY_STATES,
+  CHIME_SOUNDS,
+  CHIME_VOLUMES,
+  DEFAULT_SETTINGS,
+  INTERVALS,
+} from '@/constants'
 import { exceedsChimeSlotLimit } from '@/domain/chime-schedule'
 import type { ActiveWindow, Settings } from '@/types'
 import { isOneOf, isRecord, isTimeOfDay } from '@/utils/type-guards'
@@ -40,6 +46,9 @@ export function parseSettings(raw: string | null): Settings {
     chimeSound: isOneOf(CHIME_SOUNDS, stored.chimeSound)
       ? stored.chimeSound
       : DEFAULT_SETTINGS.chimeSound,
+    chimeVolume: isOneOf(CHIME_VOLUMES, stored.chimeVolume)
+      ? stored.chimeVolume
+      : DEFAULT_SETTINGS.chimeVolume,
     vibrate: typeof stored.vibrate === 'boolean' ? stored.vibrate : DEFAULT_SETTINGS.vibrate,
     activityState: isOneOf(ACTIVITY_STATES, stored.activityState)
       ? stored.activityState

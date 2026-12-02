@@ -1,4 +1,10 @@
-import type { ACTIVITY_STATES, CHIME_SOUNDS, INTERVALS, LANGUAGES } from '@/constants'
+import type {
+  ACTIVITY_STATES,
+  CHIME_SOUNDS,
+  CHIME_VOLUMES,
+  INTERVALS,
+  LANGUAGES,
+} from '@/constants'
 
 export type Interval = (typeof INTERVALS)[number]
 
@@ -18,6 +24,8 @@ export type NextChime = {
 
 export type ChimeSound = (typeof CHIME_SOUNDS)[number]
 
+export type ChimeVolume = (typeof CHIME_VOLUMES)[number]
+
 export type NotificationPermission = 'granted' | 'denied' | 'undetermined'
 
 export type ChimePermissions = {
@@ -31,6 +39,7 @@ export type Settings = {
   interval: Interval
   activeWindow: ActiveWindow
   chimeSound: ChimeSound
+  chimeVolume: ChimeVolume
   vibrate: boolean
   activityState: ActivityState
 }

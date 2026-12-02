@@ -19,15 +19,15 @@ On Android, every Chime is played by the app at the Chime Volume instead of by t
 
 ## Acceptance
 
-- Vitest: a stored Chime Volume is restored; missing, off-step, out-of-range and non-numeric values fall back to 70 % with the other fields kept; fresh-install defaults include 70 %.
-- The Maestro Chime flow ("Chime in 10 s", notification in the shade) still passes.
-- Manual checklist on a real Android phone:
-    - A Chime sounds at the alarm volume, unaffected by the notification volume.
-    - Silent mode: no sound.
-    - Vibrate mode with Vibrate off: vibrates, no sound.
-    - Do Not Disturb: no sound.
-    - During a call: no sound.
-    - Chime category turned off in Android settings: no sound.
-    - Music playing: gets quieter during the Chime and comes back.
-    - A Chime while the app is open sounds the same.
-    - Android's notification settings for the app show no leftover per-sound channels.
+- [x] Vitest: a stored Chime Volume is restored; missing, off-step, out-of-range and non-numeric values fall back to 70 % with the other fields kept; fresh-install defaults include 70 %.
+- [ ] The Maestro Chime flow ("Chime in 10 s", notification in the shade) still passes.
+- [ ] Manual checklist on a real Android phone:
+    - [ ] A Chime sounds at the alarm volume, unaffected by the notification volume.
+    - [ ] Silent mode: no sound.
+    - [ ] Vibrate mode with Vibrate off: vibrates, no sound.
+    - [ ] Do Not Disturb: no sound.
+    - [ ] During a call: no sound.
+    - [ ] Chime category turned off in Android settings: no sound.
+    - [ ] Music playing: gets quieter during the Chime and comes back.
+    - [ ] A Chime while the app is open sounds the same.
+    - [ ] Android's notification settings for the app show no leftover per-sound channels.
