@@ -64,6 +64,7 @@ On Android, Settings gets a Volume slider under the Chime Sound picker. It sets 
 - **Strings**: a new "Volume" string in every catalog language.
 - **iOS**: Chime scheduling and playback are unchanged, and the Chime Volume isn't shown.
 - **Fresh installation**: every installation is removed before this version is installed, so nothing handles channels or scheduled Chimes left by earlier versions.
+- **Android 8 minimum**: the app requires Android 8 (API 26) or later, set through the `expo-build-properties` config plugin, so it can't be installed on Android 7 and earlier and the native code needs no branches for them (decided during issue 02, step 3).
 - **Native change**: the Android work changes native code in a local module, so testing it needs a regenerated native project and a reinstalled dev build.
 
 ## Testing Decisions
