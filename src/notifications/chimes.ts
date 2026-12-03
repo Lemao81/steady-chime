@@ -8,24 +8,23 @@ import {
   CHIME_VIBRATION_PATTERN,
 } from '@/constants'
 import { chimeSlots } from '@/domain/chime-schedule'
-import type { ChimeSound, Settings, Strings } from '@/types'
+import type { Settings, Strings } from '@/types'
 
 const syncListeners = new Set<() => void>()
 
 let pending: Promise<void> = Promise.resolve()
 
-function chimeChannelId(sound: ChimeSound, vibrate: boolean): string {
-  return `chime-${sound}${vibrate ? '-vibrate' : ''}`
+function chimeChannelId(vibrate: boolean): string {
+  return vibrate ? 'chime-vibrate' : 'chime'
 }
 
 export async function ensureChimeChannel(settings: Settings, strings: Strings): Promise<string> {
-  const channelId = chimeChannelId(settings.chimeSound, settings.vibrate)
-  const soundName = strings.chimeSounds[settings.chimeSound]
+  const channelId = chimeChannelId(settings.vibrate)
 
   await Notifications.setNotificationChannelAsync(channelId, {
-    name: settings.vibrate ? `${soundName} · ${strings.settings.vibrate}` : soundName,
+    name: settings.vibrate ? `${APP_NAME} · ${strings.settings.vibrate}` : APP_NAME,
     importance: Notifications.AndroidImportance.DEFAULT,
-    sound: CHIME_SOUND_FILES[settings.chimeSound],
+    sound: null,
     enableVibrate: settings.vibrate,
     vibrationPattern: settings.vibrate ? CHIME_VIBRATION_PATTERN : null,
   })
@@ -41,7 +40,11 @@ export function chimeContent(
   return {
     title: `${APP_NAME} · ${formatTime(time)}`,
     sound: CHIME_SOUND_FILES[settings.chimeSound],
-    data: { timeoutAfterMs: CHIME_TIMEOUT_MS },
+    data: {
+      timeoutAfterMs: CHIME_TIMEOUT_MS,
+      chimeSoundFile: CHIME_SOUND_FILES[settings.chimeSound],
+      chimeVolume: settings.chimeVolume,
+    },
   }
 }
 

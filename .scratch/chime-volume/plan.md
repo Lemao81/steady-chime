@@ -12,7 +12,7 @@ When the last step of an issue is ticked, set the issue's `Status:` to `resolved
 ## [02 Android Chimes played by the app](issues/02-app-played-chimes-on-android.md)
 
 - [x] 2.1 Chime Volume setting
-- [ ] 2.2 🔧 App-played Chimes
+- [x] 2.2 🔧 App-played Chimes
 - [ ] 2.3 🔧 Respecting the phone's state
 
 ## [03 Volume slider](issues/03-volume-slider.md)

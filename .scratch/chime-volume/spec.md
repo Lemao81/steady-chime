@@ -19,7 +19,7 @@ On Android, Settings gets a Volume slider under the Chime Sound picker. It sets 
 3. As an Android user, I want the slider to move in 10 clear steps, so that I can choose a volume quickly and reliably.
 4. As an Android user, I want the quietest step to still be audible (10 %), so that I can't silence Chimes by accident; Pause is how I silence them.
 5. As an Android user, I want the Chime Volume to start at 70 %, so that Chimes are clearly audible without being jarring before I change anything.
-6. As an existing Android user updating the app, I want my other settings kept and the Chime Volume set to 70 %, so that the update doesn't reset my setup.
+6. As an Android user, I want a missing or invalid stored Chime Volume to fall back to 70 % while my other settings are kept, so that one bad value doesn't reset my setup.
 7. As an Android user, I want to hear the current Chime Sound once when I release the slider, so that I know how loud my Chimes will be.
 8. As an Android user, I want no sound while I'm still dragging the slider, so that adjusting it isn't noisy.
 9. As an Android user, I want the slider preview to sound exactly like a real Chime, so that what I hear in Settings is what I get at a Chime Slot.
@@ -36,7 +36,7 @@ On Android, Settings gets a Volume slider under the Chime Sound picker. It sets 
 20. As an Android user listening to music or a podcast, I want it to get quieter during a Chime and then return to normal, so that I hear the Chime without my audio stopping.
 21. As an Android user, I want a Chime that sounds while the app is open to play at the Chime Volume too, so that loudness doesn't depend on whether the app is in front.
 22. As an Android user, I want the Vibrate setting to keep working as before, so that adding a volume doesn't change how vibration behaves outside vibrate mode.
-23. As an Android user, I want Android's notification settings for the app to stay tidy after the update, so that I don't see leftover notification categories for each Chime Sound.
+23. As an Android user, I want Android's notification settings for the app to stay tidy, so that I don't see a notification category for each Chime Sound.
 24. As a user on either platform, I want to hear a Chime Sound as soon as I pick it, so that I can compare sounds without an extra tap.
 25. As a user on either platform, I want to keep the ▶ button, so that I can hear the current Chime Sound again without changing it.
 26. As an Android user, I want both the ▶ button and picking a sound to play at my Chime Volume, so that every preview is consistent with real Chimes.
@@ -48,7 +48,7 @@ On Android, Settings gets a Volume slider under the Chime Sound picker. It sets 
 
 - **Settings**: Settings gain a Chime Volume stored as a whole percentage, a multiple of 10 from 10 to 100, default 70. Settings parsing restores a valid stored value and falls back to the default for a missing, off-step, out-of-range or non-numeric one, keeping the other fields. The value is stored on both platforms but only used and shown on Android.
 - **Carrying the volume to delivery time**: the native code that runs when a Chime fires can't read the app's stored settings. Each scheduled Chime therefore carries its Chime Volume and Chime Sound in its notification data, the same way it already carries the self-dismiss timeout. A changed Chime Volume reschedules all Chimes through the existing Chime sync, so it takes effect from the next Chime.
-- **Silent Android notification**: the Android notification channel for Chimes no longer has a sound. Because a channel's sound can't change after it's created, channel identifiers no longer depend on the Chime Sound, only on Vibrate. Channels left over from earlier versions are deleted when Chimes are synced. Channel vibration keeps following the Vibrate setting.
+- **Silent Android notification**: the Android notification channel for Chimes no longer has a sound. Because a channel's sound can't change after it's created, channel identifiers no longer depend on the Chime Sound, only on Vibrate. Channel vibration keeps following the Vibrate setting.
 - **Native Chime playback (Android, in the existing `chime-tray` local module)**: the custom presentation delegate that already adds the self-dismiss timeout also plays the Chime when the notification is presented, in the background and in the foreground. It decides from the phone's state at that moment:
     - When Android would not show the notification (app notifications or the Chime channel turned off), it does nothing.
     - During a call, it plays no sound. Vibration is left to the channel's Vibrate setting.
@@ -63,6 +63,7 @@ On Android, Settings gets a Volume slider under the Chime Sound picker. It sets 
     - Picking a Chime Sound saves it and plays it, on both platforms. The ▶ button stays.
 - **Strings**: a new "Volume" string in every catalog language.
 - **iOS**: Chime scheduling and playback are unchanged, and the Chime Volume isn't shown.
+- **Fresh installation**: every installation is removed before this version is installed, so nothing handles channels or scheduled Chimes left by earlier versions.
 - **Native change**: the Android work changes native code in a local module, so testing it needs a regenerated native project and a reinstalled dev build.
 
 ## Testing Decisions
@@ -87,7 +88,7 @@ On Android, Settings gets a Volume slider under the Chime Sound picker. It sets 
     - music gets quieter and comes back;
     - a Chime while the app is open uses the Chime Volume;
     - slider and picker previews play in silent mode;
-    - no leftover per-sound channels in Android's notification settings.
+    - Android's notification settings show only the Chime channels in use, no per-sound channels.
 - No new Kotlin unit-test seam: the project has no JVM test setup, and the native decision is a handful of checks on Android system state that tests would mostly mock.
 
 ## Out of Scope

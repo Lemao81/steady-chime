@@ -8,13 +8,14 @@ On Android, every Chime is played by the app at the Chime Volume instead of by t
 ## Steps
 
 1. **Chime Volume setting**: Settings gain a Chime Volume, a whole percentage in steps of 10 from 10 to 100, default 70. Settings parsing restores a valid stored value and falls back to the default for a missing, off-step, out-of-range or non-numeric one, keeping the other fields. Vitest tests in the style of the existing settings parsing tests, including the fresh-install defaults.
-2. **App-played Chimes** 🔧: the Android Chime notification channel has no sound and its identifier depends only on Vibrate; channels from earlier versions are deleted when Chimes are synced. Each scheduled Chime carries its Chime Sound and Chime Volume in its notification data, next to the self-dismiss timeout, so a changed Chime Volume reschedules all Chimes through the existing Chime sync. The `chime-tray` presentation delegate plays the Chime Sound with alarm audio usage at the Chime Volume as a share of the alarm volume, in the background and in the foreground. iOS scheduling is unchanged.
+2. **App-played Chimes** 🔧: the Android Chime notification channel has no sound and its identifier depends only on Vibrate. Each scheduled Chime carries its Chime Sound and Chime Volume in its notification data, next to the self-dismiss timeout, so a changed Chime Volume reschedules all Chimes through the existing Chime sync. The `chime-tray` presentation delegate plays the Chime Sound with alarm audio usage at the Chime Volume as a share of the alarm volume, in the background and in the foreground. iOS scheduling is unchanged.
 3. **Respecting the phone's state** 🔧: at presentation, the delegate plays nothing when Android would not show the notification (app notifications or the Chime channel turned off); plays no sound during a call, in silent mode or in Do Not Disturb (any interruption filter other than "all"); in vibrate mode plays no sound and vibrates with the Chime vibration pattern unless the channel already vibrates because Vibrate is on; otherwise holds temporary, duck-allowed audio focus for the length of the sound and gives it back afterwards.
 
 ## Notes
 
 - After step 2 and until step 3, Android Chimes also sound in silent mode, vibrate mode, Do Not Disturb and calls; acceptable while the app is unreleased.
 - Steps 2 and 3 change native code in `modules/chime-tray`: regenerate the native project and reinstall the dev build before testing.
+- Every installation is removed before this version is installed, so nothing handles channels or scheduled Chimes left by earlier versions (decided during step 2).
 - No Kotlin unit tests (spec, Testing Decisions); the phone-state behaviour is verified by the manual checklist below.
 
 ## Acceptance
@@ -30,4 +31,4 @@ On Android, every Chime is played by the app at the Chime Volume instead of by t
     - [ ] Chime category turned off in Android settings: no sound.
     - [ ] Music playing: gets quieter during the Chime and comes back.
     - [ ] A Chime while the app is open sounds the same.
-    - [ ] Android's notification settings for the app show no leftover per-sound channels.
+    - [ ] Android's notification settings for the app show only the Chime channels in use (no per-sound channels).
