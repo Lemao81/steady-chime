@@ -20,6 +20,7 @@ object ChimeVibrator {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
       vibrator.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_NOTIFICATION))
     } else {
+      @Suppress("DEPRECATION")
       vibrator.vibrate(
         effect,
         AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_NOTIFICATION).build(),

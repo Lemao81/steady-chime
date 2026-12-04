@@ -14,7 +14,7 @@ When the last step of an issue is ticked, set the issue's `Status:` to `resolved
 - [x] 2.1 Chime Volume setting
 - [x] 2.2 🔧 App-played Chimes
 - [x] 2.3 📦 🔧 Android 8 minimum
-- [ ] 2.4 🔧 Respecting the phone's state
+- [x] 2.4 🔧 Respecting the phone's state
 
 ## [03 Volume slider](issues/03-volume-slider.md)
 

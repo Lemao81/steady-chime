@@ -10,7 +10,7 @@ A Chime plays at the phone's notification volume, so its loudness is tied to a s
 
 ## Solution
 
-On Android, Settings gets a Volume slider under the Chime Sound picker. It sets the Chime Volume in 10 steps from 10 % to 100 % of the phone's alarm volume, defaulting to 70 %. Releasing the slider plays the current Chime Sound once at the new volume. Every Chime then plays at that volume, independent of the notification volume. It still stays silent whenever a Chime stayed silent before: silent mode, vibrate mode, Do Not Disturb, during a call, or when the Chime's notification is turned off in Android settings. In vibrate mode a Chime vibrates. Picking a Chime Sound plays it straight away on both platforms, and the ▶ button stays. iOS gets no Volume slider: there, Chimes keep following the notification volume.
+On Android, Settings gets a Volume slider under the Chime Sound picker. It sets the Chime Volume in 10 steps from 10 % to 100 % of the phone's alarm volume, defaulting to 70 %. Releasing the slider plays the current Chime Sound once at the new volume. Every Chime then plays at that volume, independent of the notification volume. It still stays silent whenever a Chime stayed silent before: silent mode, vibrate mode, Do Not Disturb (unless the user lets Chimes through it), during a call, or when the Chime's notification is turned off in Android settings. In vibrate mode a Chime vibrates. Picking a Chime Sound plays it straight away on both platforms, and the ▶ button stays. iOS gets no Volume slider: there, Chimes keep following the notification volume.
 
 ## User Stories
 
@@ -29,7 +29,7 @@ On Android, Settings gets a Volume slider under the Chime Sound picker. It sets 
 13. As an Android user, I want a new Chime Volume to apply from the next Chime on, so that I don't have to pause and reactivate anything.
 14. As an Android user, I want Chimes to stay silent in silent mode, so that the app respects that I've silenced my phone.
 15. As an Android user, I want Chimes to vibrate in vibrate mode, even with the Vibrate setting off, so that I still get a reminder I can feel, as before.
-16. As an Android user, I want Chimes to stay silent in Do Not Disturb, so that the app respects my quiet times like other notifications do.
+16. As an Android user, I want Chimes to stay silent in Do Not Disturb unless I've let SteadyChime's Chimes through it, so that the app respects my quiet times like other notifications do and still reaches me when I chose so.
 17. As an Android user, I want Chimes to stay silent during a phone call, so that a Chime never sounds in my ear or disturbs the conversation.
 18. As an Android user, I want Chimes to still vibrate during a call when the Vibrate setting is on, so that I still notice them.
 19. As an Android user, I want Chimes to stay silent when I've turned off SteadyChime's notifications or the Chime notification category in Android settings, so that the system switch keeps working.
@@ -51,8 +51,10 @@ On Android, Settings gets a Volume slider under the Chime Sound picker. It sets 
 - **Silent Android notification**: the Android notification channel for Chimes no longer has a sound. Because a channel's sound can't change after it's created, channel identifiers no longer depend on the Chime Sound, only on Vibrate. Channel vibration keeps following the Vibrate setting.
 - **Native Chime playback (Android, in the existing `chime-tray` local module)**: the custom presentation delegate that already adds the self-dismiss timeout also plays the Chime when the notification is presented, in the background and in the foreground. It decides from the phone's state at that moment:
     - When Android would not show the notification (app notifications or the Chime channel turned off), it does nothing.
+    - When the user has set the Chime channel to silent (importance below default), it plays no sound and doesn't vibrate, as Android wouldn't either.
     - During a call, it plays no sound. Vibration is left to the channel's Vibrate setting.
-    - In silent mode or Do Not Disturb (any interruption filter other than "all"), it plays no sound.
+    - In silent mode it plays no sound.
+    - In Do Not Disturb (any interruption filter other than "all") it plays no sound, unless Do Not Disturb is in priority mode and the Chime channel may override it; then it continues with the checks below as if Do Not Disturb were off. "Alarms only" and "total silence" keep Chimes silent even then.
     - In vibrate mode, it plays no sound. It vibrates with the Chime vibration pattern, unless the channel already vibrates because the Vibrate setting is on.
     - Otherwise it plays the Chime Sound with alarm audio usage, at the Chime Volume as a share of the alarm volume. It requests temporary, duck-allowed audio focus for the length of the sound and gives it back afterwards.
 - **Preview interface**: the `chime-tray` module gains a JavaScript interface, following the existing pattern of the `exact-alarm` module. It exposes one operation that plays a given Chime Sound at a given Chime Volume through the same playback as a real Chime, but without the silent-mode, Do-Not-Disturb and call checks.
@@ -84,8 +86,10 @@ On Android, Settings gets a Volume slider under the Chime Sound picker. It sets 
     - silent mode is silent;
     - vibrate mode vibrates without sound, with the Vibrate setting off;
     - Do Not Disturb is silent;
+    - with the Chime category allowed to override Do Not Disturb, a Chime in Do Not Disturb sounds;
     - a Chime during a call is silent;
     - with the Chime category turned off there's no sound;
+    - with the Chime category set to silent there's no sound and no vibration;
     - music gets quieter and comes back;
     - a Chime while the app is open uses the Chime Volume;
     - slider and picker previews play in silent mode;
@@ -105,4 +109,4 @@ On Android, Settings gets a Volume slider under the Chime Sound picker. It sets 
 
 - The v1 spec's line "No in-app volume: Chimes follow the phone's notification volume, silent mode and Do Not Disturb" now applies to iOS only. ADR 0003 records why Android changed and partly replaces that consequence of ADR 0001.
 - This spec also covers the idea "in settings, selecting a chime should already play the sound" (issue 01).
-- Android may not let Chimes use the alarm volume in some modes (for example, some manufacturers' "alarms only" variants of Do Not Disturb). The checks above keep Chimes silent in every Do Not Disturb mode, so this doesn't change behaviour.
+- Android may not let Chimes use the alarm volume in some modes (for example, some manufacturers' "alarms only" variants of Do Not Disturb). The checks above keep Chimes silent in every Do Not Disturb mode the user hasn't let Chimes through. When the Chime category may override Do Not Disturb, a mode that doesn't allow alarms still mutes the Chime Sound, because it plays at the alarm volume.
