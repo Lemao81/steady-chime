@@ -20,5 +20,5 @@ On Android, a Volume slider under the Chime Sound picker sets the Chime Volume, 
 - [ ] Releasing the slider plays the current Chime Sound once at the new volume; the next real Chime plays at that volume.
 - [ ] The ▶ button and picking a Chime Sound play at the Chime Volume, also in silent mode and Do Not Disturb.
 - [ ] iOS shows no Volume slider and its previews behave as before.
-- [ ] The slider label is translated in every catalog language.
+- [x] The slider label is translated in every catalog language.
 - [ ] The Maestro settings and Chime flows pass.

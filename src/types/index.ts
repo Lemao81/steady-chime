@@ -55,6 +55,14 @@ export type SettingPickerProps<T extends string | number> = {
   onValueChange: (value: T) => void
 }
 
+export type VolumeSliderProps = {
+  label: string
+  value: ChimeVolume
+  onRelease: (volume: ChimeVolume) => void
+}
+
+export type ChimeSoundPreview = (sound: ChimeSound, volume: ChimeVolume) => void
+
 export type Language = (typeof LANGUAGES)[number]
 
 export type Strings = {
@@ -76,6 +84,7 @@ export type Strings = {
     activeWindowEnd: string
     chimeSound: string
     playChimeSound: string
+    chimeVolume: string
     vibrate: string
     slotLimitExceeded: (maxSlots: number) => string
   }

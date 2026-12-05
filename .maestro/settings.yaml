@@ -4,6 +4,14 @@ appId: com.lemao81.steadychime.dev
 - runFlow: subflows/activate.yaml
 - tapOn:
     id: settings-summary
+- assertVisible:
+    text: Volume
+    below:
+      id: play-chime-sound
+- assertVisible:
+    id: chime-volume-slider
+    below:
+      id: play-chime-sound
 - tapOn: 30 min
 - tapOn: 1 h
 - tapOn: (8:00 AM|08:00)

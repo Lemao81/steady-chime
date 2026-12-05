@@ -1,6 +1,6 @@
 import type { AudioSource } from 'expo-audio'
 import { useAudioPlayer } from 'expo-audio'
-import type { ChimeSound } from '@/types'
+import type { ChimeSound, ChimeSoundPreview } from '@/types'
 
 const CHIME_SOUND_ASSETS: Record<ChimeSound, AudioSource> = {
   'soft-bell': require('../../assets/sounds/soft_bell.wav'),
@@ -11,7 +11,7 @@ const CHIME_SOUND_ASSETS: Record<ChimeSound, AudioSource> = {
   'boom-piano': require('../../assets/sounds/boom_piano.wav'),
 }
 
-export function useChimeSoundPreview(): (sound: ChimeSound) => void {
+export function useChimeSoundPreview(): ChimeSoundPreview {
   const player = useAudioPlayer(null)
 
   function preview(sound: ChimeSound): void {

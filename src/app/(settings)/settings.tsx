@@ -4,6 +4,7 @@ import { type JSX, useState } from 'react'
 import { Platform } from 'react-native'
 import { SettingPicker } from '@/components/SettingPicker'
 import { SettingRow } from '@/components/SettingRow'
+import { VolumeSlider } from '@/components/VolumeSlider'
 import { ACTIVE_WINDOW_TIMES, CHIME_SOUNDS, INTERVALS, MAX_CHIME_SLOTS } from '@/constants'
 import { exceedsChimeSlotLimit } from '@/domain/chime-schedule'
 import { useChimeSoundPreview } from '@/hooks/use-chime-sound-preview'
@@ -11,7 +12,7 @@ import { useSettings } from '@/hooks/use-settings'
 import { useStrings } from '@/hooks/use-strings'
 import { useTimeFormat } from '@/hooks/use-time-format'
 import { formatInterval } from '@/localization/formatters'
-import type { ActiveWindow, ChimeSound, Interval } from '@/types'
+import type { ActiveWindow, ChimeSound, ChimeVolume, Interval } from '@/types'
 
 const PLAY_ICON = Icon.select({
   ios: 'play.fill',
@@ -29,7 +30,7 @@ export default function SettingsScreen(): JSX.Element | null {
     return null
   }
 
-  const { interval, activeWindow } = settings
+  const { interval, activeWindow, chimeSound, chimeVolume } = settings
 
   function changeSchedule(nextInterval: Interval, nextActiveWindow: ActiveWindow): void {
     const exceeds = exceedsChimeSlotLimit(nextActiveWindow, nextInterval)
@@ -41,9 +42,14 @@ export default function SettingsScreen(): JSX.Element | null {
     }
   }
 
-  function changeChimeSound(sound: ChimeSound): void {
+  function changeChimeSound(sound: ChimeSound, volume: ChimeVolume): void {
     void updateSettings({ chimeSound: sound })
-    previewChimeSound(sound)
+    previewChimeSound(sound, volume)
+  }
+
+  function changeChimeVolume(sound: ChimeSound, volume: ChimeVolume): void {
+    void updateSettings({ chimeVolume: volume })
+    previewChimeSound(sound, volume)
   }
 
   const intervalOptions = INTERVALS.map((i) => ({
@@ -90,18 +96,23 @@ export default function SettingsScreen(): JSX.Element | null {
             <Row modifiers={Platform.OS === 'android' ? [weight(1)] : undefined}>
               <SettingPicker
                 options={chimeSoundOptions}
-                selectedValue={settings.chimeSound}
-                onValueChange={changeChimeSound}
+                selectedValue={chimeSound}
+                onValueChange={(s) => changeChimeSound(s, chimeVolume)}
               />
             </Row>
             <Button
               testID="play-chime-sound"
               variant="text"
-              onPress={() => previewChimeSound(settings.chimeSound)}
+              onPress={() => previewChimeSound(chimeSound, chimeVolume)}
             >
               <Icon name={PLAY_ICON} accessibilityLabel={strings.settings.playChimeSound} />
             </Button>
           </SettingRow>
+          <VolumeSlider
+            label={strings.settings.chimeVolume}
+            value={chimeVolume}
+            onRelease={(v) => changeChimeVolume(chimeSound, v)}
+          />
         </FieldGroup.Section>
         {Platform.OS === 'android' && (
           <FieldGroup.Section>
