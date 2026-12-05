@@ -9,4 +9,4 @@ When the last step of an issue is ticked, set the issue's `Status:` to `resolved
 
 - [x] 1.1 Rename Vibrate to "Vibrate with sound"
 - [x] 1.2 Keep the test Chime in the tray for the Maestro Chime flow
-- [ ] 1.3 🔧 "Vibrate in vibrate mode"
+- [x] 1.3 🔧 "Vibrate in vibrate mode"

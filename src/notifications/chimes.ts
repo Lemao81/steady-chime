@@ -47,6 +47,7 @@ export function chimeContent(
       chimeSoundFile: CHIME_SOUND_FILES[settings.chimeSound],
       chimeVolume: settings.chimeVolume,
       chimeVibrationPattern: CHIME_VIBRATION_PATTERN,
+      vibrateInVibrateMode: settings.vibrateInVibrateMode,
     },
   }
 }

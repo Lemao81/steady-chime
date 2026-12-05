@@ -121,6 +121,11 @@ export default function SettingsScreen(): JSX.Element | null {
               value={settings.vibrateWithSound}
               onValueChange={(v) => void updateSettings({ vibrateWithSound: v })}
             />
+            <Switch
+              label={strings.settings.vibrateInVibrateMode}
+              value={settings.vibrateInVibrateMode}
+              onValueChange={(v) => void updateSettings({ vibrateInVibrateMode: v })}
+            />
           </FieldGroup.Section>
         )}
       </FieldGroup>

@@ -9,6 +9,7 @@ const stored: Settings = {
   chimeSound: 'soft-bell',
   chimeVolume: 40,
   vibrateWithSound: true,
+  vibrateInVibrateMode: true,
   activityState: 'active',
 }
 
@@ -20,6 +21,7 @@ describe('parseSettings', () => {
       chimeSound: 'triangle-chime',
       chimeVolume: 70,
       vibrateWithSound: false,
+      vibrateInVibrateMode: false,
       activityState: 'paused',
     })
   })
@@ -44,16 +46,15 @@ describe('parseSettings', () => {
   })
 
   test.each([
-    ['missing', undefined],
-    ['not a boolean', 'true'],
-  ])(
-    'falls back to off for a %s Vibrate with sound and keeps the other fields',
-    (_, vibrateWithSound) => {
-      const raw = JSON.stringify({ ...stored, vibrateWithSound })
+    ['missing', 'Vibrate with sound', 'vibrateWithSound', undefined],
+    ['non-boolean', 'Vibrate with sound', 'vibrateWithSound', 'true'],
+    ['missing', 'Vibrate in vibrate mode', 'vibrateInVibrateMode', undefined],
+    ['non-boolean', 'Vibrate in vibrate mode', 'vibrateInVibrateMode', 'true'],
+  ])('falls back to off for a %s %s and keeps the other fields', (_, __, field, value) => {
+    const raw = JSON.stringify({ ...stored, [field]: value })
 
-      expect(parseSettings(raw)).toEqual({ ...stored, vibrateWithSound: false })
-    },
-  )
+    expect(parseSettings(raw)).toEqual({ ...stored, [field]: false })
+  })
 
   test('ignores a stored value of the former Vibrate setting', () => {
     const { vibrateWithSound: _, ...rest } = stored

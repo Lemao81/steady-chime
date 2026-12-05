@@ -21,7 +21,7 @@ On Android, the existing Vibrate setting becomes "Vibrate with sound", and a new
 
 ## Acceptance
 
-- [ ] Vitest: stored `vibrateWithSound` and `vibrateInVibrateMode` are restored; missing or non-boolean values fall back to false with the other fields kept; an old `vibrate` value is ignored; fresh-install defaults have both off.
+- [x] Vitest: stored `vibrateWithSound` and `vibrateInVibrateMode` are restored; missing or non-boolean values fall back to false with the other fields kept; an old `vibrate` value is ignored; fresh-install defaults have both off.
 - [ ] The Maestro settings flow shows "Vibrate with sound" and "Vibrate in vibrate mode".
 - [x] The Maestro Chime flow ("Chime in 10 s", notification in the shade) still passes.
 - [ ] Manual checklist on a real Android phone:

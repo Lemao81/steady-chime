@@ -49,6 +49,7 @@ export const DEFAULT_SETTINGS: Settings = {
   chimeSound: 'triangle-chime',
   chimeVolume: 70,
   vibrateWithSound: false,
+  vibrateInVibrateMode: false,
   activityState: 'paused',
 }
 

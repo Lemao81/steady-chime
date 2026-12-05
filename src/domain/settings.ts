@@ -53,6 +53,10 @@ export function parseSettings(raw: string | null): Settings {
       typeof stored.vibrateWithSound === 'boolean'
         ? stored.vibrateWithSound
         : DEFAULT_SETTINGS.vibrateWithSound,
+    vibrateInVibrateMode:
+      typeof stored.vibrateInVibrateMode === 'boolean'
+        ? stored.vibrateInVibrateMode
+        : DEFAULT_SETTINGS.vibrateInVibrateMode,
     activityState: isOneOf(ACTIVITY_STATES, stored.activityState)
       ? stored.activityState
       : DEFAULT_SETTINGS.activityState,

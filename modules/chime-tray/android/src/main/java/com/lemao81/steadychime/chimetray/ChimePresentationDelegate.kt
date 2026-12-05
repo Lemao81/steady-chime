@@ -1,6 +1,7 @@
 package com.lemao81.steadychime.chimetray
 
 import android.content.Context
+import android.media.AudioManager
 import org.json.JSONObject
 import expo.modules.notifications.notifications.model.Notification
 import expo.modules.notifications.notifications.model.NotificationBehaviorRecord
@@ -8,13 +9,18 @@ import expo.modules.notifications.service.delegates.ExpoPresentationDelegate
 
 class ChimePresentationDelegate(context: Context) : ExpoPresentationDelegate(context) {
   override fun presentNotification(notification: Notification, behavior: NotificationBehaviorRecord?) {
-    super.presentNotification(notification, behavior)
+    val data = notification.notificationRequest.content.body
 
-    if (behavior?.shouldPlaySound == false) {
+    if (skippedInVibrateMode(data)) {
       return
     }
 
-    val data = notification.notificationRequest.content.body ?: return
+    super.presentNotification(notification, behavior)
+
+    if (behavior?.shouldPlaySound == false || data == null) {
+      return
+    }
+
     val channelId = notification.notificationRequest.trigger.getNotificationChannel()
 
     when (ChimeOutput.forPhoneState(context, channelId)) {
@@ -22,6 +28,13 @@ class ChimePresentationDelegate(context: Context) : ExpoPresentationDelegate(con
       ChimeOutput.VIBRATION -> ChimeVibrator.vibrate(context, vibrationPattern(data))
       ChimeOutput.SOUND -> ChimePlayer.play(context, data.optString(CHIME_SOUND_FILE_KEY), data.optInt(CHIME_VOLUME_KEY))
     }
+  }
+
+  private fun skippedInVibrateMode(data: JSONObject?): Boolean {
+    val vibrateInVibrateMode = data?.optBoolean(VIBRATE_IN_VIBRATE_MODE_KEY, true) ?: true
+    val ringerMode = context.getSystemService(AudioManager::class.java).ringerMode
+
+    return !vibrateInVibrateMode && ringerMode == AudioManager.RINGER_MODE_VIBRATE
   }
 
   private fun vibrationPattern(data: JSONObject): LongArray {
@@ -52,5 +65,6 @@ class ChimePresentationDelegate(context: Context) : ExpoPresentationDelegate(con
     const val CHIME_SOUND_FILE_KEY = "chimeSoundFile"
     const val CHIME_VOLUME_KEY = "chimeVolume"
     const val CHIME_VIBRATION_PATTERN_KEY = "chimeVibrationPattern"
+    const val VIBRATE_IN_VIBRATE_MODE_KEY = "vibrateInVibrateMode"
   }
 }
