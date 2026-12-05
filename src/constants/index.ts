@@ -37,7 +37,7 @@ export const CHIME_VOLUMES = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100] as const
 
 export const CHIME_VIBRATION_PATTERN = [0, 250, 250, 250]
 
-export const CHIME_TIMEOUT_MS = 10_000
+export const CHIME_TIMEOUT_MS = 1
 
 export const CHIME_IDENTIFIER_PREFIX = 'chime-'
 
