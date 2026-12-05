@@ -59,7 +59,7 @@ describe('formatInterval', () => {
 describe('formatSummary', () => {
   test('joins Interval, Active Window and Chime Sound', () => {
     expect(formatSummary(DEFAULT_SETTINGS, CATALOG.en, format24h)).toBe(
-      'Every 30 min · 08:00–22:00 · Soft Bell',
+      'Every 30 min · 08:00–22:00 · Triangle Chime',
     )
   })
 

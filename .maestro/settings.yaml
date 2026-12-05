@@ -23,7 +23,7 @@ appId: com.lemao81.steadychime.dev
 - tapOn:
     id: navigation_bar_item_.*label_view
     text: Home
-- assertVisible: Every 1 h · (12:00 AM|00:00)–(10:00 PM|22:00) · Soft Bell
+- assertVisible: Every 1 h · (12:00 AM|00:00)–(10:00 PM|22:00) · Triangle Chime
 - assertVisible:
     id: scheduled-chime-count
     text: "Scheduled Chimes: 23"

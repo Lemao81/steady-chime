@@ -17,7 +17,7 @@ describe('parseSettings', () => {
     expect(parseSettings(null)).toEqual({
       interval: 30,
       activeWindow: { start: 8 * 60, end: 22 * 60 },
-      chimeSound: 'soft-bell',
+      chimeSound: 'triangle-chime',
       chimeVolume: 70,
       vibrate: false,
       activityState: 'paused',
