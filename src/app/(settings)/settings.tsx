@@ -117,9 +117,9 @@ export default function SettingsScreen(): JSX.Element | null {
         {Platform.OS === 'android' && (
           <FieldGroup.Section>
             <Switch
-              label={strings.settings.vibrate}
-              value={settings.vibrate}
-              onValueChange={(v) => void updateSettings({ vibrate: v })}
+              label={strings.settings.vibrateWithSound}
+              value={settings.vibrateWithSound}
+              onValueChange={(v) => void updateSettings({ vibrateWithSound: v })}
             />
           </FieldGroup.Section>
         )}

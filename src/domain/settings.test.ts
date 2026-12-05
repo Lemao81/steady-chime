@@ -8,7 +8,7 @@ const stored: Settings = {
   activeWindow: { start: 22 * 60, end: 2 * 60 },
   chimeSound: 'soft-bell',
   chimeVolume: 40,
-  vibrate: true,
+  vibrateWithSound: true,
   activityState: 'active',
 }
 
@@ -19,7 +19,7 @@ describe('parseSettings', () => {
       activeWindow: { start: 8 * 60, end: 22 * 60 },
       chimeSound: 'triangle-chime',
       chimeVolume: 70,
-      vibrate: false,
+      vibrateWithSound: false,
       activityState: 'paused',
     })
   })
@@ -37,10 +37,29 @@ describe('parseSettings', () => {
   })
 
   test('fills fields missing from a partial value with their defaults', () => {
-    expect(parseSettings(JSON.stringify({ vibrate: true }))).toEqual({
+    expect(parseSettings(JSON.stringify({ vibrateWithSound: true }))).toEqual({
       ...DEFAULT_SETTINGS,
-      vibrate: true,
+      vibrateWithSound: true,
     })
+  })
+
+  test.each([
+    ['missing', undefined],
+    ['not a boolean', 'true'],
+  ])(
+    'falls back to off for a %s Vibrate with sound and keeps the other fields',
+    (_, vibrateWithSound) => {
+      const raw = JSON.stringify({ ...stored, vibrateWithSound })
+
+      expect(parseSettings(raw)).toEqual({ ...stored, vibrateWithSound: false })
+    },
+  )
+
+  test('ignores a stored value of the former Vibrate setting', () => {
+    const { vibrateWithSound: _, ...rest } = stored
+    const raw = JSON.stringify({ ...rest, vibrate: true })
+
+    expect(parseSettings(raw)).toEqual({ ...stored, vibrateWithSound: false })
   })
 
   test('replaces each invalid field with its default and keeps the valid ones', () => {

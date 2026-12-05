@@ -12,6 +12,10 @@ appId: com.lemao81.steadychime.dev
     id: chime-volume-slider
     below:
       id: play-chime-sound
+- assertVisible:
+    text: Vibrate with sound
+    below:
+      id: chime-volume-slider
 - tapOn: 30 min
 - tapOn: 1 h
 - tapOn: (8:00 AM|08:00)

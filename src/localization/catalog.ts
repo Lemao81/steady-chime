@@ -19,7 +19,7 @@ export const CATALOG: Record<Language, Strings> = {
       chimeSound: 'Chime Sound',
       playChimeSound: 'Play Chime Sound',
       chimeVolume: 'Volume',
-      vibrate: 'Vibrate',
+      vibrateWithSound: 'Vibrate with sound',
       slotLimitExceeded: (maxSlots) =>
         `That would be more than ${maxSlots} Chimes a day. Choose a longer Interval or a shorter Active Window.`,
     },
@@ -58,7 +58,7 @@ export const CATALOG: Record<Language, Strings> = {
       chimeSound: 'Signalton',
       playChimeSound: 'Signalton abspielen',
       chimeVolume: 'Lautstärke',
-      vibrate: 'Vibrieren',
+      vibrateWithSound: 'Mit Ton vibrieren',
       slotLimitExceeded: (maxSlots) =>
         `Das wären mehr als ${maxSlots} Signale am Tag. Wähle ein längeres Intervall oder einen kürzeren aktiven Zeitraum.`,
     },

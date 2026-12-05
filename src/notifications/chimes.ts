@@ -19,14 +19,16 @@ function chimeChannelId(vibrate: boolean): string {
 }
 
 export async function ensureChimeChannel(settings: Settings, strings: Strings): Promise<string> {
-  const channelId = chimeChannelId(settings.vibrate)
+  const channelId = chimeChannelId(settings.vibrateWithSound)
 
   await Notifications.setNotificationChannelAsync(channelId, {
-    name: settings.vibrate ? `${APP_NAME} · ${strings.settings.vibrate}` : APP_NAME,
+    name: settings.vibrateWithSound
+      ? `${APP_NAME} · ${strings.settings.vibrateWithSound}`
+      : APP_NAME,
     importance: Notifications.AndroidImportance.DEFAULT,
     sound: null,
-    enableVibrate: settings.vibrate,
-    vibrationPattern: settings.vibrate ? CHIME_VIBRATION_PATTERN : null,
+    enableVibrate: settings.vibrateWithSound,
+    vibrationPattern: settings.vibrateWithSound ? CHIME_VIBRATION_PATTERN : null,
   })
 
   return channelId
