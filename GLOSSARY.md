@@ -5,7 +5,7 @@ A phone app that sounds a Chime at a fixed Interval, so people at home are remin
 ## Language
 
 **Chime**:
-A single sound the phone emits at a Chime Slot; it is the reminder itself.
+The reminder the phone gives at a Chime Slot: the Chime Sound, a vibration, or both, as the Ringer Mode and settings allow.
 _Avoid_: Alarm, beep, notification, tick
 
 **Interval**:
@@ -28,10 +28,14 @@ _Avoid_: Ringtone, tone
 How loud a Chime sounds on Android, set in the app in 10 % steps from 10 % to 100 % of the phone's alarm volume; on iOS a Chime always sounds at the phone's notification volume.
 _Avoid_: Loudness, sound level, notification volume
 
+**Ringer Mode**:
+The phone's own setting of Ring, Vibrate or Silent, which decides on Android whether a Chime sounds, only vibrates, or stays quiet.
+_Avoid_: Vibration mode, sound mode, phone mode, profile
+
 **Active** / **Paused**:
-The single global state of the app: while Active, Chimes sound at every Chime Slot, including after a phone restart; while Paused, none do. Losing notification permission forces the app to Paused.
+The single global state of the app: while Active, a Chime is due at every Chime Slot, including after a phone restart; while Paused, none are. Losing notification permission forces the app to Paused.
 _Avoid_: Enabled, running, on/off, activated
 
 **Next Chime**:
-The upcoming Chime Slot at which a Chime will sound, or none while Paused.
+The upcoming Chime Slot at which a Chime is due, or none while Paused.
 _Avoid_: Next alarm, upcoming notification
