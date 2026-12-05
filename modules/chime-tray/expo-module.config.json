@@ -1,3 +1,6 @@
 {
-  "platforms": ["android"]
+  "platforms": ["android"],
+  "android": {
+    "modules": ["com.lemao81.steadychime.chimetray.ChimeTrayModule"]
+  }
 }

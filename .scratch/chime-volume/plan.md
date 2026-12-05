@@ -18,5 +18,5 @@ When the last step of an issue is ticked, set the issue's `Status:` to `resolved
 
 ## [03 Volume slider](issues/03-volume-slider.md)
 
-- [ ] 3.1 🔧 Native preview
+- [x] 3.1 🔧 Native preview
 - [ ] 3.2 Volume slider
