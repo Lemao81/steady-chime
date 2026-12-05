@@ -35,13 +35,12 @@ This file is shared across projects. Apart from current project descriptions, an
 
 - General:
     - Never add comments, except tool-control directive comments when explicitly instructed — e.g. suppression/ignore/pragma comments for linters, formatters, type-checkers, or static analyzers.
-- package.json:
-    - Prefix script names with a short tag for the tool it runs, followed by a colon (`bm:check`, `db:migrate`, `docker:up`). Scripts for the core build toolchain and for tests keep plain names (`start`, `typecheck`, `test:e2e`).
 - Markdown:
     - Never hard-wrap text. Write each paragraph, bullet point or table cell as one line, however long, and leave wrapping to the viewer. Line breaks belong only between separate elements (paragraphs, list items, headings, code blocks).
 
 ## References
 
+- Writing or changing `package.json` scripts → read `docs/references/package-scripts.md` first.
 - Writing TypeScript → read `docs/references/typescript-code-style.md` first.
 - Writing C# → read `docs/references/csharp-code-style.md` first.
 - Writing Cypress tests → read `docs/references/cypress-tests.md` first.
