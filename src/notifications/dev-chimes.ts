@@ -7,6 +7,8 @@ import { minuteOfDay } from '@/utils/clock'
 
 export const TEST_CHIME_DELAY_S = 10
 
+const TEST_CHIME_TIMEOUT_MS = 10_000
+
 export async function scheduleTestChime(
   settings: Settings,
   strings: Strings,
@@ -16,10 +18,11 @@ export async function scheduleTestChime(
     Platform.OS === 'android' ? await ensureChimeChannel(settings, strings) : undefined
 
   const firesAt = new Date(Date.now() + TEST_CHIME_DELAY_S * 1000)
+  const content = chimeContent(settings, minuteOfDay(firesAt), formatTime)
 
   await Notifications.scheduleNotificationAsync({
     identifier: 'test-chime',
-    content: chimeContent(settings, minuteOfDay(firesAt), formatTime),
+    content: { ...content, data: { ...content.data, timeoutAfterMs: TEST_CHIME_TIMEOUT_MS } },
     trigger: {
       type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
       channelId,
