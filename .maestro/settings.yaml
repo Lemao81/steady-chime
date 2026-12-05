@@ -31,3 +31,4 @@ appId: com.lemao81.steadychime.dev
 - assertVisible:
     id: scheduled-chime-count
     text: "Scheduled Chimes: 23"
+- runFlow: subflows/deactivate.yaml

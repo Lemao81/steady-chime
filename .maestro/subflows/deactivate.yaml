@@ -1,0 +1,8 @@
+appId: com.lemao81.steadychime.dev
+---
+- tapOn:
+    id: toggle-activity
+- assertVisible: Activate
+- assertVisible:
+    id: scheduled-chime-count
+    text: "Scheduled Chimes: 0"
