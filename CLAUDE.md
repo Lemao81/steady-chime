@@ -57,7 +57,7 @@ This file is shared across projects. Apart from current project descriptions, an
 
 ### Agent documents
 
-Before editing CLAUDE.md, AGENTS.md, a skill, or a doc one of them points to, load `writing-for-agents`.
+Before editing CLAUDE.md, AGENTS.md, a skill, or a doc one of them points to, load `writing-for-agents`, and check each edit against it before proposing or making it.
 
 ### Commits
 
