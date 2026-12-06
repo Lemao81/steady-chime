@@ -33,7 +33,7 @@ This file is shared across projects: a rule naming a technology applies only whe
 ## Commits
 
 - Before committing, load `commit-messages` and read `docs/references/committing.md`.
-- Never execute `git commit` on your own without explicit instruction. Commit directly to main (solo project, no feature branches); a cloud session commits to its session branch instead.
+- Never execute `git commit` on your own without explicit instruction.
 
 ## Shortcuts
 
