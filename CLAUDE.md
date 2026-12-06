@@ -32,6 +32,7 @@ This file is shared across projects. Apart from current project descriptions, an
 - When the entire user message is `moveon`, treat it as the command "Move on with the plan".
 - When asked to print your last response to answers (`print last response to answers`), append that response as Markdown to `ANSWERS.md` in the repo root. Start the entry with a line holding the current timestamp (`## YYYY-MM-DD HH:MM`).
 - When a user message starts with `idea:`, append the text after it to `IDEAS.md` in the repo root as one bullet (`- YYYY-MM-DD: <idea>`). Recording it is the whole task; confirm in one line.
+- When a user message starts with `wfa:` or asks to use wfa (`writing-for-agents`), treat every Markdown file it leads you to edit as an agent document (see Agent documents).
 
 ## Code Style
 
