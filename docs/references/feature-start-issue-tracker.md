@@ -1,8 +1,10 @@
 # Starting a feature
 
-1. `/grill-with-docs <idea>`: answer the numbered question rounds until every decision is settled; in an Expo project, these include asking for the **upgrade path**: migrate or guard an older install's state, or assume a fresh install. Resolved terms go into `GLOSSARY.md`, decisions that are hard to reverse into `docs/adr/`.
-2. `/to-spec`: confirm the proposed test seams; the conversation becomes `.scratch/NNN-<feature>/spec.md`.
-3. `/to-tickets`: approve the tracer-bullet breakdown; it becomes one issue file per ticket with its blockers, and `plan.md` is written alongside.
+A feature moves through three stages, each a hand-off: the user types the stage's command, the agent works that stage alone (its own questions, its own files), and once the stage is done the agent ends its turn by naming the next stage's command for the user to type. The user's approval of a stage's result ends that stage; the next one starts only from the user's command.
+
+1. `/grill-with-docs <idea>`: answer the numbered question rounds until every decision is settled; in an Expo project, these include asking for the **upgrade path**: migrate or guard an older install's state, or assume a fresh install. Resolved terms go into `GLOSSARY.md`, decisions that are hard to reverse into `docs/adr/`. Done when the user confirms the shared understanding.
+2. `/to-spec`: confirm the proposed test seams; the conversation becomes `.scratch/NNN-<feature>/spec.md`. Done when `spec.md` is written.
+3. `/to-tickets`: approve the tracer-bullet breakdown; it becomes one issue file per ticket with its blockers, and `plan.md` is written alongside. Done when the issue files and `plan.md` are written.
 Each stage is committed only when the user says so.
 
 # Issue tracker
