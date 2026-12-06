@@ -2,11 +2,11 @@
 
 ## General Notes
 
-This file is shared across projects. Apart from current project descriptions, any technology it names only defines how to work *if* that technology is used; its mention is not a sign that this project uses it or should. Feature planning should reason from the actual code, its requirements and the decisions made with the user.
+This file is shared across projects: a rule naming a technology applies only where the project uses it. Plan features from the code, its requirements and the decisions made with the user.
 
 ## Tooling
 
-- Use pnpm as frontend package manager (`pnpm-lock.yaml`, `pnpm-workspace.yaml`), and run project CLIs with `pnpm exec` (`pnpm exec expo export`).
+- Use pnpm as frontend package manager, and run project CLIs with `pnpm exec` (`pnpm exec expo export`).
 - When adding or bumping a package, pick its newest version published longer ago than `minimumReleaseAge` in `pnpm-workspace.yaml` (dates from `pnpm view <package> time`).
 
 ## Agent Instructions
@@ -21,11 +21,11 @@ This file is shared across projects. Apart from current project descriptions, an
 - When the sandbox firewall blocks a documentation site, stop and list every docs domain the task still needs; resume once the user has unblocked them or says to go without them. A subagent stops the same way and returns the list as its result.
 - Leave `electron` and `electron-forge` to the host.
 - Write every command you suggest for the user to run as a PowerShell command, in syntax PowerShell 5 and later accept.
-- If the project uses Biome or ESLint: whenever you have edited files they check, run each tool's fixer on them (`biome check --write`, `eslint --fix`) before handing back to the user.
+- Whenever you have edited files Biome or ESLint check, run each tool's fixer on them (`biome check --write`, `eslint --fix`) before handing back to the user.
 - Fix every finding a check reports, whether from your own run or a failed pre-commit hook, in the code; after a hook failure, re-stage and retry the commit. Ask first before a suppression comment, a linter config change, `--no-verify`, a fix that changes behaviour, or an edit to files outside the commit.
 - When a commit prints that a hook `was ignored because it's not set as executable`, run `chmod +x` on that hook, then `git hook run <hook>` to check the commit it skipped, and report both to the user.
-- Never execute `git commit` on your own without explicit instruction. After explicit instruction, commit directly to main — this is a solo project and does not use feature branches. A cloud session commits to its session branch instead.
-- After executing a commit, stop. Never start the next task or planned commit automatically — wait for the user to say so.
+- Never execute `git commit` on your own without explicit instruction. Commit directly to main (solo project, no feature branches); a cloud session commits to its session branch instead.
+- After a commit, stop and wait for the user's next instruction.
 - After creating a file that belongs in the repository, run `git add` on it right away so it is tracked rather than left untracked.
 - Keep `README.md` as it is through a change, except to correct a statement the change makes wrong.
 - When the entire user message is `coa`, treat it as the command `commit all`.
@@ -36,10 +36,8 @@ This file is shared across projects. Apart from current project descriptions, an
 
 ## Code Style
 
-- General:
-    - Never add comments, except tool-control directive comments when explicitly instructed — e.g. suppression/ignore/pragma comments for linters, formatters, type-checkers, or static analyzers.
-- Markdown:
-    - Never hard-wrap text. Write each paragraph, bullet point or table cell as one line, however long, and leave wrapping to the viewer. Line breaks belong only between separate elements (paragraphs, list items, headings, code blocks).
+- Write no comments; add a tool directive (e.g. a lint suppression) only on explicit instruction.
+- In Markdown, write each paragraph, bullet or table cell as one line, however long; break lines only between elements.
 
 ## References
 
@@ -60,10 +58,6 @@ This file is shared across projects. Apart from current project descriptions, an
 
 Before editing CLAUDE.md, AGENTS.md, a skill, or a doc one of them points to, load `writing-for-agents`, and check each edit against it before proposing or making it.
 
-### Commits
-
-Before committing, load `commit-messages`.
-
 ### Domain docs
 
-Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created lazily. See `docs/agents/domain.md`.
+Before exploring code or naming a domain concept → read `docs/agents/domain.md`.
