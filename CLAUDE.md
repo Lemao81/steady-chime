@@ -27,6 +27,7 @@ This file is shared across projects. Apart from current project descriptions, an
 - Never execute `git commit` on your own without explicit instruction. After explicit instruction, commit directly to main — this is a solo project and does not use feature branches. A cloud session commits to its session branch instead.
 - After executing a commit, stop. Never start the next task or planned commit automatically — wait for the user to say so.
 - After creating a file that belongs in the repository, run `git add` on it right away so it is tracked rather than left untracked.
+- Keep `README.md` as it is through a change, except to correct a statement the change makes wrong.
 - When the entire user message is `coa`, treat it as the command `commit all`.
 - When the entire user message is `moveon`, treat it as the command "Move on with the plan".
 - When asked to print your last response to answers (`print last response to answers`), append that response as Markdown to `ANSWERS.md` in the repo root. Start the entry with a line holding the current timestamp (`## YYYY-MM-DD HH:MM`).
