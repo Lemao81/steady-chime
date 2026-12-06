@@ -32,6 +32,10 @@ _Avoid_: Loudness, sound level, notification volume
 The phone's own setting of Ring, Vibrate or Silent, which decides on Android whether a Chime sounds, only vibrates, or stays quiet.
 _Avoid_: Vibration mode, sound mode, phone mode, profile
 
+**Other Audio**:
+Sound another app is playing through the phone when a Chime is due, such as music, a video, a game, navigation prompts or a call; short notification and touch sounds, and audio cast to an external speaker, are not Other Audio.
+_Avoid_: Media playing, background audio, other playback
+
 **Active** / **Paused**:
 The single global state of the app: while Active, a Chime is due at every Chime Slot, including after a phone restart; while Paused, none are. Losing notification permission forces the app to Paused.
 _Avoid_: Enabled, running, on/off, activated
