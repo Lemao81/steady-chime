@@ -1,5 +1,6 @@
 appId: com.lemao81.steadychime.dev
 ---
+- pressKey: Home
 - clearState
 - setPermissions:
     permissions:
