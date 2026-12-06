@@ -37,8 +37,6 @@ This file is shared across projects: a rule naming a technology applies only whe
 
 ## Shortcuts
 
-- When the entire user message is `coa`, treat it as the command `commit all`.
-- Moving on with the plan, or a user message that is only `moveon` → read `docs/references/move-on-with-the-plan.md` first.
 - When a user message starts with `wfa:` or asks to use wfa (`writing-for-agents`), treat every Markdown file it leads you to edit as an agent document (see the first rule under Editing).
 
 ## References
