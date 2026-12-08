@@ -1,0 +1,14 @@
+diff --git a/android/src/main/java/expo/modules/notifications/notifications/triggers/NotificationTriggers.kt b/android/src/main/java/expo/modules/notifications/notifications/triggers/NotificationTriggers.kt
+--- a/android/src/main/java/expo/modules/notifications/notifications/triggers/NotificationTriggers.kt
++++ b/android/src/main/java/expo/modules/notifications/notifications/triggers/NotificationTriggers.kt
+@@ -41,8 +41,8 @@
+     nextTriggerDate[Calendar.MINUTE] = minute
+     nextTriggerDate[Calendar.SECOND] = 0
+     nextTriggerDate[Calendar.MILLISECOND] = 0
+-    val rightNow = Calendar.getInstance()
+-    if (nextTriggerDate.before(rightNow)) {
++    val earliestRearm = Calendar.getInstance().apply { add(Calendar.SECOND, 10) }
++    if (nextTriggerDate.before(earliestRearm)) {
+       nextTriggerDate.add(Calendar.DATE, 1)
+     }
+     return nextTriggerDate.time

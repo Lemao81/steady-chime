@@ -3,6 +3,8 @@
 # 20160 14 days
 minimumReleaseAge: 1440
 nodeLinker: hoisted
+patchedDependencies:
+  expo-notifications@57.0.22: patches/expo-notifications@57.0.22.patch
 shellEmulator: true
 supportedArchitectures:
   os: [current, linux]
