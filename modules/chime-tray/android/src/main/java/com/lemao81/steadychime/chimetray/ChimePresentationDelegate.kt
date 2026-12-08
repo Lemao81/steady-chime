@@ -11,7 +11,7 @@ class ChimePresentationDelegate(context: Context) : ExpoPresentationDelegate(con
   override fun presentNotification(notification: Notification, behavior: NotificationBehaviorRecord?) {
     val data = notification.notificationRequest.content.body
 
-    if (skippedInVibrateMode(data)) {
+    if (ChimeRepeatGuard.isRepeat(context, notification) || skippedInVibrateMode(data)) {
       return
     }
 
