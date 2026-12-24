@@ -4,7 +4,7 @@ import expo from 'eslint-plugin-expo'
 import tseslint from 'typescript-eslint'
 
 export default defineConfig([
-  globalIgnores(['.expo/', 'android/', 'dist/', 'modules/*/android/']),
+  globalIgnores(['.claude/skills/', 'dist/', '.expo/', 'android/', 'modules/*/android/']),
   {
     files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts', '**/*.mjs'],
     plugins: { '@stylistic': stylistic },
