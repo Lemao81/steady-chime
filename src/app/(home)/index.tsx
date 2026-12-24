@@ -57,7 +57,13 @@ export default function HomeScreen(): JSX.Element | null {
   }
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', padding: 24 }}>
+    <View
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        padding: 24,
+      }}
+    >
       <Host matchContents={{ vertical: true }}>
         <Column alignment="center" spacing={24} modifiers={FULL_WIDTH}>
           <Column alignment="center" spacing={4}>

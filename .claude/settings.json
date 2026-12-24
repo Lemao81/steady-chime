@@ -5,18 +5,18 @@
   "permissions": {
     "allow": [
       "Bash(git add *)",
-      "Bash(git commit *)"
+      "Bash(git commit *)",
+      "Bash(git tag *)"
     ],
     "ask": [
       "Bash(git push *)",
       "Bash(git merge *)",
       "Bash(git rebase *)",
-      "Bash(git reset *)",
-      "Bash(git tag *)"
+      "Bash(git reset *)"
     ]
   },
-  "awaySummaryEnabled": false,
   "outputStyle": "Explanatory",
+  "awaySummaryEnabled": false,
   "env": {
     "CLAUDE_CODE_DISABLE_FEEDBACK_SURVEY": "1"
   }

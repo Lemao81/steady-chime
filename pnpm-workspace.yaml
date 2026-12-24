@@ -1,7 +1,7 @@
 # 1440  1 day
 # 10080 7 days
 # 20160 14 days
-minimumReleaseAge: 1440
+minimumReleaseAge: 10080
 nodeLinker: hoisted
 patchedDependencies:
   expo-notifications@57.0.22: patches/expo-notifications@57.0.22.patch
