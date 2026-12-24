@@ -34,5 +34,6 @@ export async function scheduleTestChime(
 export async function scheduledChimeCount(): Promise<number> {
   const scheduled = await Notifications.getAllScheduledNotificationsAsync()
 
-  return scheduled.filter((s) => s.identifier.startsWith(CHIME_IDENTIFIER_PREFIX)).length
+  return scheduled.filter((request) => request.identifier.startsWith(CHIME_IDENTIFIER_PREFIX))
+    .length
 }

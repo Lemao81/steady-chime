@@ -26,7 +26,7 @@ export function SettingPicker<T extends string | number>({
   const [expanded, setExpanded] = useState(false)
   const [visible, setVisible] = useState(false)
   const textFieldRef = useRef<TextFieldRef>(null)
-  const selectedLabel = options.find((o) => o.value === selectedValue)?.label ?? ''
+  const selectedLabel = options.find((option) => option.value === selectedValue)?.label ?? ''
 
   useEffect(() => {
     if (visible) {

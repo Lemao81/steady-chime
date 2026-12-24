@@ -9,8 +9,8 @@ export function SettingPicker<T extends string | number>({
 }: SettingPickerProps<T>): JSX.Element {
   return (
     <Picker selectedValue={selectedValue} onValueChange={onValueChange}>
-      {options.map((o) => (
-        <Picker.Item key={o.value} label={o.label} value={o.value} />
+      {options.map((option) => (
+        <Picker.Item key={option.value} label={option.label} value={option.value} />
       ))}
     </Picker>
   )

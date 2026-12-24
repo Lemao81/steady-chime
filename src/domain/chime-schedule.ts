@@ -29,8 +29,8 @@ export function nextChime(slots: ChimeSlot[], state: ActivityState, now: number)
     return null
   }
 
-  const ordered = [...slots].sort((a, b) => a - b)
-  const later = ordered.find((s) => s > now)
+  const ordered = [...slots].sort((first, second) => first - second)
+  const later = ordered.find((slot) => slot > now)
 
   return later === undefined
     ? { time: ordered[0], tomorrow: true }

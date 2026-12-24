@@ -4,5 +4,5 @@ import { resolveLanguage } from '@/localization/language'
 import type { Strings } from '@/types'
 
 export function useStrings(): Strings {
-  return CATALOG[resolveLanguage(useLocales().map((l) => l.languageCode))]
+  return CATALOG[resolveLanguage(useLocales().map((locale) => locale.languageCode))]
 }

@@ -52,13 +52,16 @@ export default function SettingsScreen(): JSX.Element | null {
     previewChimeSound(sound, volume)
   }
 
-  const intervalOptions = INTERVALS.map((i) => ({
-    label: formatInterval(i, strings.units),
-    value: i,
+  const intervalOptions = INTERVALS.map((minutes) => ({
+    label: formatInterval(minutes, strings.units),
+    value: minutes,
   }))
 
-  const timeOptions = ACTIVE_WINDOW_TIMES.map((t) => ({ label: formatTime(t), value: t }))
-  const chimeSoundOptions = CHIME_SOUNDS.map((s) => ({ label: strings.chimeSounds[s], value: s }))
+  const timeOptions = ACTIVE_WINDOW_TIMES.map((time) => ({ label: formatTime(time), value: time }))
+  const chimeSoundOptions = CHIME_SOUNDS.map((sound) => ({
+    label: strings.chimeSounds[sound],
+    value: sound,
+  }))
 
   return (
     <Host style={{ flex: 1 }}>
@@ -68,21 +71,21 @@ export default function SettingsScreen(): JSX.Element | null {
             <SettingPicker
               options={intervalOptions}
               selectedValue={interval}
-              onValueChange={(i) => changeSchedule(i, activeWindow)}
+              onValueChange={(nextInterval) => changeSchedule(nextInterval, activeWindow)}
             />
           </SettingRow>
           <SettingRow label={strings.settings.activeWindowStart}>
             <SettingPicker
               options={timeOptions}
               selectedValue={activeWindow.start}
-              onValueChange={(s) => changeSchedule(interval, { ...activeWindow, start: s })}
+              onValueChange={(start) => changeSchedule(interval, { ...activeWindow, start })}
             />
           </SettingRow>
           <SettingRow label={strings.settings.activeWindowEnd}>
             <SettingPicker
               options={timeOptions}
               selectedValue={activeWindow.end}
-              onValueChange={(e) => changeSchedule(interval, { ...activeWindow, end: e })}
+              onValueChange={(end) => changeSchedule(interval, { ...activeWindow, end })}
             />
           </SettingRow>
           {limitExceeded && (
@@ -97,7 +100,7 @@ export default function SettingsScreen(): JSX.Element | null {
               <SettingPicker
                 options={chimeSoundOptions}
                 selectedValue={chimeSound}
-                onValueChange={(s) => changeChimeSound(s, chimeVolume)}
+                onValueChange={(sound) => changeChimeSound(sound, chimeVolume)}
               />
             </Row>
             <Button
@@ -111,7 +114,7 @@ export default function SettingsScreen(): JSX.Element | null {
           <VolumeSlider
             label={strings.settings.chimeVolume}
             value={chimeVolume}
-            onRelease={(v) => changeChimeVolume(chimeSound, v)}
+            onRelease={(volume) => changeChimeVolume(chimeSound, volume)}
           />
         </FieldGroup.Section>
         {Platform.OS === 'android' && (
@@ -119,12 +122,14 @@ export default function SettingsScreen(): JSX.Element | null {
             <Switch
               label={strings.settings.vibrateWithSound}
               value={settings.vibrateWithSound}
-              onValueChange={(v) => void updateSettings({ vibrateWithSound: v })}
+              onValueChange={(vibrateWithSound) => void updateSettings({ vibrateWithSound })}
             />
             <Switch
               label={strings.settings.vibrateInVibrateMode}
               value={settings.vibrateInVibrateMode}
-              onValueChange={(v) => void updateSettings({ vibrateInVibrateMode: v })}
+              onValueChange={(vibrateInVibrateMode) =>
+                void updateSettings({ vibrateInVibrateMode })
+              }
             />
           </FieldGroup.Section>
         )}
