@@ -12,16 +12,17 @@ Done when it ends with `BUILD SUCCESSFUL`. A run that fails with "Approval requi
 
 ## Depending on another Expo package
 
-Packages whose `expo-module.config.json` has an `android.publication` entry are linked as prebuilt AARs, so `project(':<package>')` does not exist. In the module's `build.gradle`, depend on the published artifact, read from that entry, and fall back to the Gradle project when the package is built from source:
+Packages whose `expo-module.config.json` has an `android.publication` entry are linked as prebuilt AARs, so `project(':<package>')` does not exist. In the module's `build.gradle`, depend on the published artifact, read from that entry, and fall back to the Gradle project when the package is built from source. Resolve `package.json` and read the config beside it, because a package's `exports` can hide `expo-module.config.json` (`@expo/ui` does):
 
 ```groovy
+def packageJson = new File(
+  providers.exec {
+    workingDir(projectDir)
+    commandLine("node", "--print", "require.resolve('<package>/package.json')")
+  }.standardOutput.asText.get().trim()
+)
 def publication = new groovy.json.JsonSlurper().parse(
-  new File(
-    providers.exec {
-      workingDir(projectDir)
-      commandLine("node", "--print", "require.resolve('<package>/expo-module.config.json')")
-    }.standardOutput.asText.get().trim()
-  )
+  new File(packageJson.parentFile, "expo-module.config.json")
 ).android.publication
 
 dependencies {
@@ -30,3 +31,7 @@ dependencies {
 ```
 
 `<package>` is the npm name; `<project>` is that name without a leading `@` and with `/` replaced by `-`.
+
+## Naming view events
+
+Expo registers every view event as direct, and React Native throws `Event cannot be both direct and bubbling` at runtime when the name is already a bubbling event, which the compile check misses. Before naming an event `onFoo`, confirm that `topFoo`, React Native's internal name for it, is absent from `bubblingEventTypes` in `node_modules/react-native/Libraries/NativeComponent/BaseViewConfig.android.js` (`BaseViewConfig.ios.js` for iOS); when it is there, name the event after its object (`onSelect` → `onOptionSelect`).
