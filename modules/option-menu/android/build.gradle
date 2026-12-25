@@ -1,0 +1,43 @@
+buildscript {
+  repositories {
+    mavenCentral()
+  }
+  dependencies {
+    classpath("org.jetbrains.kotlin.plugin.compose:org.jetbrains.kotlin.plugin.compose.gradle.plugin:${kotlinVersion}")
+  }
+}
+
+apply plugin: 'com.android.library'
+apply plugin: 'expo-module-gradle-plugin'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
+
+group = 'com.lemao81.steadychime'
+version = '1.0.0'
+
+android {
+  namespace "com.lemao81.steadychime.optionmenu"
+  defaultConfig {
+    versionCode 1
+    versionName "1.0.0"
+  }
+  buildFeatures {
+    compose true
+  }
+}
+
+def expoUiPackageJson = new File(
+  providers.exec {
+    workingDir(projectDir)
+    commandLine("node", "--print", "require.resolve('@expo/ui/package.json')")
+  }.standardOutput.asText.get().trim()
+)
+def expoUiPublication = new groovy.json.JsonSlurper().parse(
+  new File(expoUiPackageJson.parentFile, "expo-module.config.json")
+).android.publication
+
+dependencies {
+  implementation findProject(':expo-ui') ?: "${expoUiPublication.groupId}:${expoUiPublication.artifactId}:${expoUiPublication.version}"
+  implementation 'androidx.compose.foundation:foundation-android:1.10.6'
+  implementation 'androidx.compose.ui:ui-android:1.10.6'
+  implementation 'androidx.compose.material3:material3:1.5.0-alpha17'
+}
