@@ -27,6 +27,7 @@ npm-debug.*
 yarn-debug.*
 yarn-error.*
 /maestro-output/
+.claude/logs/
 
 # macOS
 .DS_Store
