@@ -9,7 +9,7 @@ Prefix script names with a short tag for the tool it runs, followed by a colon (
 ## Shell syntax
 
 - The emulator handles `VAR=x cmd`, `$VAR`, `&&`, `||`, `;`, `|`, `$( … )`, globs, and the builtins `echo`, `true`, `false` and `exit`, the same on every OS.
-- For a conditional, arithmetic, or a command that differs by OS (`./gradlew` finds no `gradlew.bat`), write the step as `node -e "…"`, branching on `process.platform` and running commands with `execSync`.
+- For a conditional, arithmetic, or a command that differs by OS (`./gradlew` finds no `gradlew.bat`), write the step as `node -e "…"`, branching on `process.platform` and running commands with `execSync`. When that code takes more than one statement, put it in `scripts/<name>.mjs` and call it with `node scripts/<name>.mjs`.
 
 ## Chains
 
