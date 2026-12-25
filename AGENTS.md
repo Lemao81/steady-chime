@@ -6,7 +6,7 @@ Use the `expo` MCP server: `search_documentation` to find pages, `read_documenta
 
 # Expo skills
 
-- Working in `modules/` → load `expo:expo-module` and read `docs/references/expo-native-modules.md` first.
-- Working on screens or components (`src/app`, `src/components`) → load `expo:expo-ui` and `expo:expo-native-ui` first.
+- Writing or changing an Expo native module (any file in `modules/`) → load `expo:expo-module` and read `docs/references/expo-native-modules.md` first.
+- Writing JSX or styles → load `expo:expo-ui` and `expo:expo-native-ui` first.
 
 The bundled `expo:*` skills don't know this project's SDK pin — when a skill's example conflicts with the v57 docs, `AGENTS.md` wins. Confirm any API against the versioned docs before using it.
