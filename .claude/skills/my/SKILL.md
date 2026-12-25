@@ -1,6 +1,6 @@
 ---
 name: my
-description: "Run one of the user's shortcut commands: idea, answers, moveon, retro, clear."
+description: "Run one of the user's shortcut commands: idea, bug, answers, moveon, retro, clear."
 disable-model-invocation: true
 argument-hint: "(idea|i): <text> | (bug|b): <text> | answers [<part>] | moveon | retro | clear"
 ---
