@@ -50,13 +50,13 @@ class ChimePlaybackService : Service() {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(
           NotificationChannel(CHANNEL_ID, notificationText, NotificationManager.IMPORTANCE_LOW),
         )
-        context.startForegroundService(
+        val service = context.startForegroundService(
           Intent(context, ChimePlaybackService::class.java)
             .putExtra(SOUND_FILE_EXTRA, soundFile)
             .putExtra(VOLUME_EXTRA, volume)
             .putExtra(NOTIFICATION_TEXT_EXTRA, notificationText),
         )
-        true
+        service != null
       } catch (e: Exception) {
         Log.w(TAG, "Android refused the service, other audio is not lowered", e)
         false
