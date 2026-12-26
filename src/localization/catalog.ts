@@ -32,6 +32,7 @@ export const CATALOG: Record<Language, Strings> = {
         'Chimes may be a few minutes late while “Alarms & reminders” is not allowed for SteadyChime.',
       openSystemSettings: 'Open settings',
     },
+    notifications: { playingChime: 'Playing Chime' },
     chimeSounds: {
       'soft-bell': 'Soft Bell',
       'boxing-bell': 'Boxing Bell',
@@ -73,6 +74,7 @@ export const CATALOG: Record<Language, Strings> = {
         'Signale können ein paar Minuten zu spät kommen, solange „Wecker und Erinnerungen“ für SteadyChime nicht erlaubt ist.',
       openSystemSettings: 'Einstellungen öffnen',
     },
+    notifications: { playingChime: 'Signal wird abgespielt' },
     chimeSounds: {
       'soft-bell': 'Sanfte Glocke',
       'boxing-bell': 'Boxglocke',

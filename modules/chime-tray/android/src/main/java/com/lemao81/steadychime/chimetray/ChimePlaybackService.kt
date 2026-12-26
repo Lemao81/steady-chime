@@ -1,0 +1,65 @@
+package com.lemao81.steadychime.chimetray
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.Service
+import android.content.Context
+import android.content.Intent
+import android.os.IBinder
+import android.util.Log
+
+class ChimePlaybackService : Service() {
+  override fun onBind(intent: Intent?): IBinder? = null
+
+  override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    enterForeground(intent?.getStringExtra(NOTIFICATION_TEXT_EXTRA))
+
+    ChimePlayer.play(
+      this,
+      intent?.getStringExtra(SOUND_FILE_EXTRA).orEmpty(),
+      intent?.getIntExtra(VOLUME_EXTRA, 0) ?: 0,
+    ) { stopSelf(startId) }
+
+    return START_NOT_STICKY
+  }
+
+  private fun enterForeground(notificationText: String?) {
+    val notification = Notification.Builder(this, CHANNEL_ID)
+      .setSmallIcon(applicationInfo.icon)
+      .setContentTitle(notificationText)
+      .build()
+
+    try {
+      startForeground(NOTIFICATION_ID, notification)
+    } catch (e: Exception) {
+      Log.w(TAG, "Android refused the foreground, other audio is not lowered", e)
+    }
+  }
+
+  companion object {
+    private const val TAG = "ChimeTray"
+    private const val CHANNEL_ID = "chime-playback"
+    private const val NOTIFICATION_ID = 1
+    private const val SOUND_FILE_EXTRA = "soundFile"
+    private const val VOLUME_EXTRA = "volume"
+    private const val NOTIFICATION_TEXT_EXTRA = "notificationText"
+
+    fun start(context: Context, soundFile: String, volume: Int, notificationText: String): Boolean =
+      try {
+        context.getSystemService(NotificationManager::class.java).createNotificationChannel(
+          NotificationChannel(CHANNEL_ID, notificationText, NotificationManager.IMPORTANCE_LOW),
+        )
+        context.startForegroundService(
+          Intent(context, ChimePlaybackService::class.java)
+            .putExtra(SOUND_FILE_EXTRA, soundFile)
+            .putExtra(VOLUME_EXTRA, volume)
+            .putExtra(NOTIFICATION_TEXT_EXTRA, notificationText),
+        )
+        true
+      } catch (e: Exception) {
+        Log.w(TAG, "Android refused the service, other audio is not lowered", e)
+        false
+      }
+  }
+}

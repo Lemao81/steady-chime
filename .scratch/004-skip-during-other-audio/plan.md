@@ -9,4 +9,4 @@ When the last step of an issue is ticked, set the issue's `Status:` to `resolved
 
 - [x] 1.1 "Chime during other audio" switch
 - [x] 1.2 🔧 Skip the Chime while Other Audio plays
-- [ ] 1.3 🔧 Lower Other Audio from the background
+- [x] 1.3 🔧 Lower Other Audio from the background

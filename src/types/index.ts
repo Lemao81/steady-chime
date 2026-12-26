@@ -97,6 +97,9 @@ export type Strings = {
     exactAlarmsDenied: string
     openSystemSettings: string
   }
+  notifications: {
+    playingChime: string
+  }
   chimeSounds: Record<ChimeSound, string>
   units: {
     minutes: string

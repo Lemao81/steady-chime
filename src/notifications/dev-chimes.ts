@@ -18,7 +18,7 @@ export async function scheduleTestChime(
     Platform.OS === 'android' ? await ensureChimeChannel(settings, strings) : undefined
 
   const firesAt = new Date(Date.now() + TEST_CHIME_DELAY_S * 1000)
-  const content = chimeContent(settings, minuteOfDay(firesAt), formatTime)
+  const content = chimeContent(settings, strings, minuteOfDay(firesAt), formatTime)
 
   await Notifications.scheduleNotificationAsync({
     identifier: 'test-chime',

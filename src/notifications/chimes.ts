@@ -36,6 +36,7 @@ export async function ensureChimeChannel(settings: Settings, strings: Strings): 
 
 export function chimeContent(
   settings: Settings,
+  strings: Strings,
   time: number,
   formatTime: (time: number) => string,
 ): Notifications.NotificationContentInput {
@@ -47,6 +48,7 @@ export function chimeContent(
       chimeSoundFile: CHIME_SOUND_FILES[settings.chimeSound],
       chimeVolume: settings.chimeVolume,
       chimeDuringOtherAudio: settings.chimeDuringOtherAudio,
+      playingChimeText: strings.notifications.playingChime,
       chimeVibrationPattern: CHIME_VIBRATION_PATTERN,
       vibrateInVibrateMode: settings.vibrateInVibrateMode,
     },
@@ -73,7 +75,7 @@ async function applyChimes(
     slots.map((slot) =>
       Notifications.scheduleNotificationAsync({
         identifier: `${CHIME_IDENTIFIER_PREFIX}${slot}`,
-        content: chimeContent(settings, slot, formatTime),
+        content: chimeContent(settings, strings, slot, formatTime),
         trigger: {
           type: Notifications.SchedulableTriggerInputTypes.DAILY,
           channelId,

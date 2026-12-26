@@ -29,7 +29,7 @@ class ChimePresentationDelegate(context: Context) : ExpoPresentationDelegate(con
     when (ChimeOutput.forPhoneState(context, channelId)) {
       ChimeOutput.NONE -> Unit
       ChimeOutput.VIBRATION -> ChimeVibrator.vibrate(context, vibrationPattern(data))
-      ChimeOutput.SOUND -> ChimePlayer.play(context, data.optString(CHIME_SOUND_FILE_KEY), data.optInt(CHIME_VOLUME_KEY))
+      ChimeOutput.SOUND -> playSound(data)
     }
   }
 
@@ -48,6 +48,19 @@ class ChimePresentationDelegate(context: Context) : ExpoPresentationDelegate(con
       ringerMode == AudioManager.RINGER_MODE_NORMAL &&
       !ChimeOutput.silencedByDoNotDisturb(context, channelId) &&
       OtherAudio.isPlaying(context)
+  }
+
+  private fun playSound(data: JSONObject) {
+    val soundFile = data.optString(CHIME_SOUND_FILE_KEY)
+    val volume = data.optInt(CHIME_VOLUME_KEY)
+    val focus = ChimeFocus.request(context)
+    val playedByService = focus == null &&
+      OtherAudio.isPlaying(context) &&
+      ChimePlaybackService.start(context, soundFile, volume, data.optString(PLAYING_CHIME_TEXT_KEY))
+
+    if (!playedByService) {
+      ChimePlayer.play(context, soundFile, volume, focus)
+    }
   }
 
   private fun vibrationPattern(data: JSONObject): LongArray {
@@ -80,5 +93,6 @@ class ChimePresentationDelegate(context: Context) : ExpoPresentationDelegate(con
     const val CHIME_VIBRATION_PATTERN_KEY = "chimeVibrationPattern"
     const val VIBRATE_IN_VIBRATE_MODE_KEY = "vibrateInVibrateMode"
     const val CHIME_DURING_OTHER_AUDIO_KEY = "chimeDuringOtherAudio"
+    const val PLAYING_CHIME_TEXT_KEY = "playingChimeText"
   }
 }
