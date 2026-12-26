@@ -173,6 +173,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
+          # TODO when building this job: make `_android:adb:reverse` a public script. Rename it to `android:adb:reverse` in package.json, in its two callers there (`android:run:dev`, `android:start:dev`) and below, then delete this comment.
           script: |
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             pnpm _android:adb:reverse
