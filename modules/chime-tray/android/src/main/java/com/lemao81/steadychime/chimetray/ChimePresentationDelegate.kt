@@ -10,8 +10,13 @@ import expo.modules.notifications.service.delegates.ExpoPresentationDelegate
 class ChimePresentationDelegate(context: Context) : ExpoPresentationDelegate(context) {
   override fun presentNotification(notification: Notification, behavior: NotificationBehaviorRecord?) {
     val data = notification.notificationRequest.content.body
+    val channelId = notification.notificationRequest.trigger.getNotificationChannel()
 
-    if (ChimeRepeatGuard.isRepeat(context, notification) || skippedInVibrateMode(data)) {
+    if (
+      ChimeRepeatGuard.isRepeat(context, notification) ||
+      skippedInVibrateMode(data) ||
+      skippedDuringOtherAudio(data, channelId)
+    ) {
       return
     }
 
@@ -20,8 +25,6 @@ class ChimePresentationDelegate(context: Context) : ExpoPresentationDelegate(con
     if (behavior?.shouldPlaySound == false || data == null) {
       return
     }
-
-    val channelId = notification.notificationRequest.trigger.getNotificationChannel()
 
     when (ChimeOutput.forPhoneState(context, channelId)) {
       ChimeOutput.NONE -> Unit
@@ -35,6 +38,16 @@ class ChimePresentationDelegate(context: Context) : ExpoPresentationDelegate(con
     val ringerMode = context.getSystemService(AudioManager::class.java).ringerMode
 
     return !vibrateInVibrateMode && ringerMode == AudioManager.RINGER_MODE_VIBRATE
+  }
+
+  private fun skippedDuringOtherAudio(data: JSONObject?, channelId: String?): Boolean {
+    val chimeDuringOtherAudio = data?.optBoolean(CHIME_DURING_OTHER_AUDIO_KEY, true) ?: true
+    val ringerMode = context.getSystemService(AudioManager::class.java).ringerMode
+
+    return !chimeDuringOtherAudio &&
+      ringerMode == AudioManager.RINGER_MODE_NORMAL &&
+      !ChimeOutput.silencedByDoNotDisturb(context, channelId) &&
+      OtherAudio.isPlaying(context)
   }
 
   private fun vibrationPattern(data: JSONObject): LongArray {
@@ -66,5 +79,6 @@ class ChimePresentationDelegate(context: Context) : ExpoPresentationDelegate(con
     const val CHIME_VOLUME_KEY = "chimeVolume"
     const val CHIME_VIBRATION_PATTERN_KEY = "chimeVibrationPattern"
     const val VIBRATE_IN_VIBRATE_MODE_KEY = "vibrateInVibrateMode"
+    const val CHIME_DURING_OTHER_AUDIO_KEY = "chimeDuringOtherAudio"
   }
 }

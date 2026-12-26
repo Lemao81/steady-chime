@@ -11,6 +11,9 @@ import java.util.concurrent.ConcurrentHashMap
 object ChimePlayer {
   private val playing = ConcurrentHashMap<MediaPlayer, AudioFocusRequest>()
 
+  val playingCount: Int
+    get() = playing.size
+
   private val alarmAttributes: AudioAttributes = AudioAttributes.Builder()
     .setUsage(AudioAttributes.USAGE_ALARM)
     .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)

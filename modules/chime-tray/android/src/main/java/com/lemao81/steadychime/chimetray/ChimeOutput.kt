@@ -1,6 +1,5 @@
 package com.lemao81.steadychime.chimetray
 
-import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Context
 import android.media.AudioManager
@@ -21,18 +20,22 @@ enum class ChimeOutput {
       return when {
         !notificationAlerts -> NONE
         audioManager.mode != AudioManager.MODE_NORMAL -> NONE
-        silencedByDoNotDisturb(notificationManager.currentInterruptionFilter, channel) -> NONE
+        silencedByDoNotDisturb(context, channelId) -> NONE
         audioManager.ringerMode == AudioManager.RINGER_MODE_SILENT -> NONE
         audioManager.ringerMode == AudioManager.RINGER_MODE_VIBRATE -> if (channel?.shouldVibrate() == true) NONE else VIBRATION
         else -> SOUND
       }
     }
 
-    private fun silencedByDoNotDisturb(interruptionFilter: Int, channel: NotificationChannel?): Boolean =
-      when (interruptionFilter) {
+    fun silencedByDoNotDisturb(context: Context, channelId: String?): Boolean {
+      val notificationManager = context.getSystemService(NotificationManager::class.java)
+      val channel = channelId?.let(notificationManager::getNotificationChannel)
+
+      return when (notificationManager.currentInterruptionFilter) {
         NotificationManager.INTERRUPTION_FILTER_ALL -> false
         NotificationManager.INTERRUPTION_FILTER_PRIORITY -> channel?.canBypassDnd() != true
         else -> true
       }
+    }
   }
 }

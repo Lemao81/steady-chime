@@ -28,20 +28,20 @@ On Android, a new "Chime during other audio" switch, on by default and directly 
 - [x] The Maestro settings flow shows "Chime during other audio" below the Volume slider and above "Vibrate with sound".
 - [ ] The Maestro Chime flow ("Chime in 10 s", notification in the shade) still passes.
 - [ ] Manual checklist on a real Android phone:
-    - [ ] Switch off, Spotify playing: no sound, no vibration, no tray notification.
-    - [ ] Switch off, Spotify paused: the Chime sounds.
+    - [x] Switch off, Spotify playing: no sound, no vibration, no tray notification.
+    - [x] Switch off, Spotify paused: the Chime sounds.
     - [ ] Switch off, a video, navigation prompts, and Spotify at media volume 0: skipped each time.
     - [ ] Switch off, during a call: skipped, no tray notification.
-    - [ ] Switch off, Spotify over Bluetooth: skipped.
-    - [ ] Switch off, Spotify cast to an external speaker: the Chime sounds.
-    - [ ] Switch off, Spotify playing, app open: skipped.
+    - [x] Switch off, Spotify over Bluetooth: skipped.
+    - [x] Switch off, Spotify cast to an external speaker: the Chime sounds.
+    - [x] Switch off, Spotify playing, app open: skipped.
     - [ ] Switch off, a Chime Sound preview still playing when the Chime is due, no Other Audio: the Chime sounds.
     - [ ] Switch on, Spotify playing, app in the background, phone unlocked and then locked: the Chime sounds, Spotify gets quieter and comes back, and the service notification is gone afterwards.
     - [ ] Switch on, Spotify playing, app open: the same, without a service notification.
     - [ ] Switch on, Spotify playing, app in the background, "Alarms & reminders" not allowed: the Chime sounds, possibly late, even if Spotify doesn't get quieter.
     - [ ] Switch on, nothing playing: the Chime sounds, without a service notification.
     - [ ] Switch on, during a call: no sound, the tray notification appears as before.
-    - [ ] Vibrate Ringer Mode with Spotify playing: behaviour follows "Vibrate in vibrate mode" as before.
-    - [ ] Silent Ringer Mode, and Do Not Disturb, with Spotify playing and the switch on and off: no sound, the tray notification behaves as before.
+    - [x] Vibrate Ringer Mode with Spotify playing: behaviour follows "Vibrate in vibrate mode" as before.
+    - [x] Silent Ringer Mode, and Do Not Disturb, with Spotify playing and the switch on and off: no sound, the tray notification behaves as before.
     - [ ] A Chime Sound preview while Spotify plays: plays and ducks Spotify.
     - [ ] After a skipped Chime, with the Other Audio stopped: the next Chime sounds.
