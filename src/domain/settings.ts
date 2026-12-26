@@ -7,6 +7,7 @@ import {
 } from '@/constants'
 import { exceedsChimeSlotLimit } from '@/domain/chime-schedule'
 import type { ActiveWindow, Settings } from '@/types'
+import { booleanOr } from '@/utils/helpers'
 import { isOneOf, isRecord, isTimeOfDay } from '@/utils/type-guards'
 
 function parseActiveWindow(value: unknown): ActiveWindow | null {
@@ -49,18 +50,15 @@ export function parseSettings(raw: string | null): Settings {
     chimeVolume: isOneOf(CHIME_VOLUMES, stored.chimeVolume)
       ? stored.chimeVolume
       : DEFAULT_SETTINGS.chimeVolume,
-    chimeDuringOtherAudio:
-      typeof stored.chimeDuringOtherAudio === 'boolean'
-        ? stored.chimeDuringOtherAudio
-        : DEFAULT_SETTINGS.chimeDuringOtherAudio,
-    vibrateWithSound:
-      typeof stored.vibrateWithSound === 'boolean'
-        ? stored.vibrateWithSound
-        : DEFAULT_SETTINGS.vibrateWithSound,
-    vibrateInVibrateMode:
-      typeof stored.vibrateInVibrateMode === 'boolean'
-        ? stored.vibrateInVibrateMode
-        : DEFAULT_SETTINGS.vibrateInVibrateMode,
+    chimeDuringOtherAudio: booleanOr(
+      stored.chimeDuringOtherAudio,
+      DEFAULT_SETTINGS.chimeDuringOtherAudio,
+    ),
+    vibrateWithSound: booleanOr(stored.vibrateWithSound, DEFAULT_SETTINGS.vibrateWithSound),
+    vibrateInVibrateMode: booleanOr(
+      stored.vibrateInVibrateMode,
+      DEFAULT_SETTINGS.vibrateInVibrateMode,
+    ),
     activityState: isOneOf(ACTIVITY_STATES, stored.activityState)
       ? stored.activityState
       : DEFAULT_SETTINGS.activityState,
