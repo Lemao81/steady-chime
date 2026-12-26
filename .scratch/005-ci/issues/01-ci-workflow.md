@@ -1,0 +1,196 @@
+# 01 CI workflow
+
+Status: ready-for-agent
+Blocked by: None (can start immediately)
+
+One GitHub Actions workflow, `.github/workflows/ci.yml`, runs every check the project has: lint and typecheck, the unit tests, and all Maestro flows against the Android dev app on an emulator. Each kind of check is its own job, so a failed run names what broke (`docs/references/github-actions.md`). The checks, the flows and the app stay as they are (ADR 0002).
+
+## Open decisions (ask the user before starting)
+
+- **Trigger**: pushes to `main`, pull requests, by hand, or a mix? The draft runs on pushes to `main` and by hand, and skips pushes that change only Markdown. The trigger covers all jobs; if the Maestro job should run less often than the quick ones, it needs a condition of its own.
+- **Gradle caching**: `docs/references/github-actions.md` allows caching only through `actions/setup-node`, so the draft compiles all native code on every run. Keep that, or allow a Gradle cache and change the rule?
+
+## Decisions
+
+- One workflow file named `ci.yml` holds everything CI runs, including the lint and type checks, instead of a separate E2E workflow (user, 2026-12-26).
+
+## Steps
+
+Recheck the versions of the actions and of Maestro before each step.
+
+1. **Lint, type and unit test jobs**: create the setup action `.github/actions/setup/action.yml` and `.github/workflows/ci.yml` with the jobs "Lint and typecheck" and "Unit tests" from the drafts below, adjusted to the trigger decision.
+2. **Maestro job**: add the job "Maestro flows on Android" from the draft, adjusted to the decisions above.
+
+## Findings (2026-12-26)
+
+Why the Maestro job is built this way:
+
+- The flows need the dev build with Metro running, not a release APK: `.maestro/subflows/launch.yaml` opens the app through `steadychime-dev://expo-development-client`, and the flows use the "Scheduled Chimes" count and the "Chime in 10 s" button, which exist only under `__DEV__` (`src/app/(home)/index.tsx`).
+- `launch.yaml` opens Metro at `localhost:8081` unless `METRO_URL` is set, so the emulator needs `adb reverse tcp:8081 tcp:8081`, which `_android:adb:reverse` does.
+- Without `APP_VARIANT`, `app.config.ts` gives the app the id `com.lemao81.steadychime.dev`, which the flows expect.
+- No step needs a secret.
+- The emulator needs KVM. The emulator action's README recommends `ubuntu-latest` with the udev rule used in the draft.
+- The emulator action runs each line of `script` in its own `sh -c`, so Metro starts in a step of its own before it.
+- The generated `android/gradle.properties` builds four architectures; the emulator needs only `x86_64`.
+- Maestro's release files sit under the tag `cli-<version>`; the same URL with `v<version>` returns 404.
+
+Checked in the sandbox:
+
+- `biome ci`, `eslint .`, `tsc --noEmit` and `vitest run` pass in a fresh clone without the git-ignored `expo-env.d.ts` and `.expo/`, so the quick jobs need no code generation. The clone used the existing `node_modules`.
+- `CI=1 expo start` runs without a terminal, answers on `/status`, and built the Android bundle in 4 s (Metro's cache may have been warm).
+- `system-images;android-36;google_apis;x86_64` exists; 36 is the app's target SDK.
+- The Maestro 2.14.0 download exists.
+- The repository is public. Standard runners being free for public repositories is from memory, not looked up.
+
+Not proven:
+
+- The workflow has never run, and the dev app was not built with the draft's Gradle command.
+- The flows have not run on this emulator. System screens (permission prompt, exact alarm settings, notification shade) and the screen size may differ from the emulator on the host.
+- The run time is unknown; the native build is probably the longest part.
+
+Limits:
+
+- The manual checklists stay manual: a CI emulator has no calls, Spotify or Bluetooth.
+- Emulator runs can be flaky, so the workflow should not become a required check before it has proved stable.
+
+Sources:
+
+- Emulator action: https://github.com/ReactiveCircus/android-emulator-runner (README; `src/main.ts` and `src/script-parser.ts` at v2.38.0)
+- Maestro installer: https://github.com/mobile-dev-inc/maestro/blob/main/scripts/install.sh. The sandbox firewall blocks `get.maestro.mobile.dev`.
+- System images: https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-3.xml
+
+## Drafts
+
+`.github/actions/setup/action.yml`:
+
+```yaml
+name: Set up the project
+description: Installs pnpm, Node and the dependencies
+
+runs:
+  using: composite
+  steps:
+    - name: Set up pnpm
+      uses: pnpm/action-setup@v6.1.1
+    - name: Set up Node
+      uses: actions/setup-node@v7.2.0
+      with:
+        node-version-file: package.json
+        cache: pnpm
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+```
+
+`.github/workflows/ci.yml`:
+
+```yaml
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-typecheck:
+    name: Lint and typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7.0.1
+      - name: Set up the project
+        uses: ./.github/actions/setup
+      - name: Check with Biome
+        run: pnpm bm:check:ci
+      - name: Lint with ESLint
+        run: pnpm es:lint
+      - name: Check types
+        run: pnpm typecheck
+
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7.0.1
+      - name: Set up the project
+        uses: ./.github/actions/setup
+      - name: Run the unit tests
+        run: pnpm test
+
+  maestro-android:
+    name: Maestro flows on Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MAESTRO_VERSION: 2.14.0
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7.0.1
+      - name: Set up the project
+        uses: ./.github/actions/setup
+      - name: Set up Java
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Maestro
+        run: |
+          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+      - name: Generate the native project
+        run: pnpm android:prebuild
+      - name: Build the dev app
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64
+      - name: Start Metro
+        env:
+          EXPO_PACKAGER_PROXY_URL: http://localhost:8081
+        run: |
+          nohup pnpm start > "$RUNNER_TEMP/metro.log" 2>&1 &
+          curl --fail --silent --retry 60 --retry-connrefused --retry-delay 1 http://localhost:8081/status
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Run the Maestro flows
+        uses: ReactiveCircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            pnpm _android:adb:reverse
+            pnpm test:e2e
+      - name: Upload the Maestro output
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: maestro-output
+          path: |
+            maestro-output/
+            ${{ runner.temp }}/metro.log
+          retention-days: 7
+```
+
+## Acceptance
+
+- [ ] A run on GitHub shows "Lint and typecheck", "Unit tests" and "Maestro flows on Android" as separate jobs, and the first two pass.
+- [ ] The Maestro job passes with all four flows (`activate`, `chime`, `pause`, `settings`).
+- [ ] A failed Maestro job offers the Maestro output and the Metro log for download.
+- [ ] The workflow starts on the agreed triggers and on nothing else.
