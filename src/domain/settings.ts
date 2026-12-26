@@ -49,6 +49,10 @@ export function parseSettings(raw: string | null): Settings {
     chimeVolume: isOneOf(CHIME_VOLUMES, stored.chimeVolume)
       ? stored.chimeVolume
       : DEFAULT_SETTINGS.chimeVolume,
+    chimeDuringOtherAudio:
+      typeof stored.chimeDuringOtherAudio === 'boolean'
+        ? stored.chimeDuringOtherAudio
+        : DEFAULT_SETTINGS.chimeDuringOtherAudio,
     vibrateWithSound:
       typeof stored.vibrateWithSound === 'boolean'
         ? stored.vibrateWithSound

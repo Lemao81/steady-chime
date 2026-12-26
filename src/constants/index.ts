@@ -48,6 +48,7 @@ export const DEFAULT_SETTINGS: Settings = {
   activeWindow: { start: 8 * 60, end: 22 * 60 },
   chimeSound: 'triangle-chime',
   chimeVolume: 70,
+  chimeDuringOtherAudio: true,
   vibrateWithSound: false,
   vibrateInVibrateMode: false,
   activityState: 'paused',

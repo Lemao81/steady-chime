@@ -40,6 +40,7 @@ export type Settings = {
   activeWindow: ActiveWindow
   chimeSound: ChimeSound
   chimeVolume: ChimeVolume
+  chimeDuringOtherAudio: boolean
   vibrateWithSound: boolean
   vibrateInVibrateMode: boolean
   activityState: ActivityState
@@ -86,6 +87,7 @@ export type Strings = {
     chimeSound: string
     playChimeSound: string
     chimeVolume: string
+    chimeDuringOtherAudio: string
     vibrateWithSound: string
     vibrateInVibrateMode: string
     slotLimitExceeded: (maxSlots: number) => string

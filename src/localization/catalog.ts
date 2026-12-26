@@ -19,6 +19,7 @@ export const CATALOG: Record<Language, Strings> = {
       chimeSound: 'Chime Sound',
       playChimeSound: 'Play Chime Sound',
       chimeVolume: 'Volume',
+      chimeDuringOtherAudio: 'Chime during other audio',
       vibrateWithSound: 'Vibrate with sound',
       vibrateInVibrateMode: 'Vibrate in vibrate mode',
       slotLimitExceeded: (maxSlots) =>
@@ -59,6 +60,7 @@ export const CATALOG: Record<Language, Strings> = {
       chimeSound: 'Signalton',
       playChimeSound: 'Signalton abspielen',
       chimeVolume: 'Lautstärke',
+      chimeDuringOtherAudio: 'Signal bei anderer Wiedergabe',
       vibrateWithSound: 'Mit Ton vibrieren',
       vibrateInVibrateMode: 'Im Vibrationsmodus vibrieren',
       slotLimitExceeded: (maxSlots) =>

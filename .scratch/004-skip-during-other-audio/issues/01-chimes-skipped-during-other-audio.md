@@ -24,8 +24,8 @@ On Android, a new "Chime during other audio" switch, on by default and directly 
 
 ## Acceptance
 
-- [ ] Vitest: a stored `chimeDuringOtherAudio` is restored; missing or non-boolean values fall back to true with the other fields kept; fresh-install defaults have it on.
-- [ ] The Maestro settings flow shows "Chime during other audio" below the Volume slider and above "Vibrate with sound".
+- [x] Vitest: a stored `chimeDuringOtherAudio` is restored; missing or non-boolean values fall back to true with the other fields kept; fresh-install defaults have it on.
+- [x] The Maestro settings flow shows "Chime during other audio" below the Volume slider and above "Vibrate with sound".
 - [ ] The Maestro Chime flow ("Chime in 10 s", notification in the shade) still passes.
 - [ ] Manual checklist on a real Android phone:
     - [ ] Switch off, Spotify playing: no sound, no vibration, no tray notification.

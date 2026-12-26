@@ -13,9 +13,13 @@ appId: com.lemao81.steadychime.dev
     below:
       id: play-chime-sound
 - assertVisible:
-    text: Vibrate with sound
+    text: Chime during other audio
     below:
       id: chime-volume-slider
+- assertVisible:
+    text: Vibrate with sound
+    below:
+      text: Chime during other audio
 - assertVisible:
     text: Vibrate in vibrate mode
     below:

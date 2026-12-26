@@ -8,6 +8,7 @@ const stored: Settings = {
   activeWindow: { start: 22 * 60, end: 2 * 60 },
   chimeSound: 'soft-bell',
   chimeVolume: 40,
+  chimeDuringOtherAudio: false,
   vibrateWithSound: true,
   vibrateInVibrateMode: true,
   activityState: 'active',
@@ -20,6 +21,7 @@ describe('parseSettings', () => {
       activeWindow: { start: 8 * 60, end: 22 * 60 },
       chimeSound: 'triangle-chime',
       chimeVolume: 70,
+      chimeDuringOtherAudio: true,
       vibrateWithSound: false,
       vibrateInVibrateMode: false,
       activityState: 'paused',
@@ -54,6 +56,15 @@ describe('parseSettings', () => {
     const raw = JSON.stringify({ ...stored, [field]: value })
 
     expect(parseSettings(raw)).toEqual({ ...stored, [field]: false })
+  })
+
+  test.each([
+    ['missing', undefined],
+    ['non-boolean', 'false'],
+  ])('a %s Chime during other audio falls back to on', (_, value) => {
+    const raw = JSON.stringify({ ...stored, chimeDuringOtherAudio: value })
+
+    expect(parseSettings(raw)).toEqual({ ...stored, chimeDuringOtherAudio: true })
   })
 
   test('ignores a stored value of the former Vibrate setting', () => {

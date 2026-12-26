@@ -116,6 +116,15 @@ export default function SettingsScreen(): JSX.Element | null {
             value={chimeVolume}
             onRelease={(volume) => changeChimeVolume(chimeSound, volume)}
           />
+          {Platform.OS === 'android' && (
+            <Switch
+              label={strings.settings.chimeDuringOtherAudio}
+              value={settings.chimeDuringOtherAudio}
+              onValueChange={(chimeDuringOtherAudio) =>
+                void updateSettings({ chimeDuringOtherAudio })
+              }
+            />
+          )}
         </FieldGroup.Section>
         {Platform.OS === 'android' && (
           <FieldGroup.Section>

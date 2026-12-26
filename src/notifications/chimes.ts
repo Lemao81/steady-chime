@@ -46,6 +46,7 @@ export function chimeContent(
       timeoutAfterMs: CHIME_TIMEOUT_MS,
       chimeSoundFile: CHIME_SOUND_FILES[settings.chimeSound],
       chimeVolume: settings.chimeVolume,
+      chimeDuringOtherAudio: settings.chimeDuringOtherAudio,
       chimeVibrationPattern: CHIME_VIBRATION_PATTERN,
       vibrateInVibrateMode: settings.vibrateInVibrateMode,
     },
