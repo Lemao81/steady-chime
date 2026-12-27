@@ -19,9 +19,9 @@ One GitHub Actions workflow, `.github/workflows/ci.yml`, runs every check the pr
 
 Recheck the versions of the actions and of Maestro before each step.
 
-1. **Lint, type and unit test jobs**: create the setup action `.github/actions/setup/action.yml` and `.github/workflows/ci.yml` with the jobs "Lint and typecheck" and "Unit tests" from the drafts below, adjusted to the trigger decision.
-2. **Kotlin test job**: add the job "Kotlin tests" from the draft. Its Gradle command names each module that has tests (`chime-tray` as of 2026-12-27); add any that gained some since.
-3. **Maestro job**: add the job "Maestro flows on Android" from the draft, adjusted to the decisions above.
+1. **Lint, type and unit test jobs**: create the setup action `.github/actions/setup/action.yml` and `.github/workflows/ci.yml` with the jobs "Lint and typecheck" and "Vitest Unit Tests" from the drafts below, adjusted to the trigger decision.
+2. **Kotlin test job**: add the job "Robolectric Unit Tests" from the draft. Its Gradle command names each module that has tests (`chime-tray` as of 2026-12-27); add any that gained some since.
+3. **Maestro job**: add the job "Maestro E2E Tests" from the draft, adjusted to the decisions above.
 
 ## Findings (2026-12-26)
 
@@ -129,7 +129,7 @@ jobs:
         run: pnpm typecheck
 
   unit-tests:
-    name: Unit tests
+    name: Vitest Unit Tests
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -141,7 +141,7 @@ jobs:
         run: pnpm test
 
   kotlin-tests:
-    name: Kotlin tests
+    name: Robolectric Unit Tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -168,7 +168,7 @@ jobs:
           retention-days: 7
 
   maestro-android:
-    name: Maestro flows on Android
+    name: Maestro E2E Tests
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
@@ -229,7 +229,7 @@ jobs:
 
 ## Acceptance
 
-- [ ] A run on GitHub shows "Lint and typecheck", "Unit tests", "Kotlin tests" and "Maestro flows on Android" as separate jobs, and the first three pass.
+- [ ] A run on GitHub shows "Lint and typecheck", "Vitest Unit Tests", "Robolectric Unit Tests" and "Maestro E2E Tests" as separate jobs, and the first three pass.
 - [ ] A failed Kotlin test job offers the test report for download.
 - [ ] The Maestro job passes with all four flows (`activate`, `chime`, `pause`, `settings`).
 - [ ] A failed Maestro job offers the Maestro output and the Metro log for download.
