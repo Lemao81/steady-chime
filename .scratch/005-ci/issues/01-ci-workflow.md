@@ -45,7 +45,8 @@ How the Gradle cache works (2026-12-27, `src/cache.ts` of `actions/setup-java` a
 
 - `cache: gradle` saves `~/.gradle/caches` under a key hashed from the Gradle files present when the action runs, so the drafts set up Java after generating `android/`.
 - A restored key is not saved again. With equal keys the Kotlin job, probably the faster one, would save its small cache first and the Maestro job's downloads would never be cached, so the Kotlin job hashes other files (`cache-dependency-path`).
-- To check in step 2: Robolectric probably downloads its Android image to `~/.m2/repository` (from memory), which the draft therefore adds through `cache-path`.
+- Robolectric downloads its Android image to `~/.m2/repository` (198 MB, seen in the sandbox), outside Gradle's own cache, so the Kotlin job adds that folder through `cache-path`. The input replaces the default path, so `~/.gradle/caches` is listed too.
+- The Kotlin job fills `~/.gradle/caches` with 3.5 GB before compression. GitHub's limit for all caches of a repository is 10 GB (from memory), so check the sizes once both Gradle jobs have run.
 
 Checked in the sandbox:
 
@@ -54,12 +55,16 @@ Checked in the sandbox:
 - `system-images;android-36;google_apis;x86_64` exists; 36 is the app's target SDK.
 - The Maestro 2.14.0 download exists.
 - `:chime-tray:testDebugUnitTest` passes with 7 tests on Java 17. Its task list holds no CMake task and covers four projects: `chime-tray`, `expo-modules-core`, `expo-notifications` and `react-native-worklets`.
+- The Kotlin job's prebuild and Gradle command pass in a fresh clone with an empty Gradle home on Java 17: 7 tests, 6 min 30 s on 20 cores (2026-12-27). The clone used a copy of the existing `node_modules`, and Robolectric's Android image was already downloaded.
 - The repository is public. Standard runners being free for public repositories is from memory, not looked up.
+
+Seen on GitHub:
+
+- The push of step 1 (`bc41fea`) started the workflow; "Lint and typecheck" (29 s) and "Vitest Unit Tests" (21 s) passed (2026-12-27).
 
 Not proven:
 
-- The workflow has never run, and the dev app was not built with the draft's Gradle command.
-- The Kotlin tests have not run in a fresh clone; the sandbox had a generated `android/` folder and warm Gradle caches.
+- The Kotlin and Maestro jobs have never run on GitHub, and the dev app was not built with the draft's Gradle command.
 - The flows have not run on this emulator. System screens (permission prompt, exact alarm settings, notification shade) and the screen size may differ from the emulator on the host.
 - The run time is unknown; the native build is probably the longest part.
 
@@ -264,7 +269,7 @@ jobs:
 ## Acceptance
 
 - [ ] A run on GitHub shows "Lint and typecheck", "Vitest Unit Tests", "Robolectric Unit Tests" and "Maestro E2E Tests" as separate jobs, and the first three pass.
-- [ ] A failed Kotlin test job offers the test report for download.
+- [ ] A failed Kotlin test job offers the test report for download. (Built in step 2; open until a failed run on GitHub shows it.)
 - [ ] The Maestro job passes with all four flows (`activate`, `chime`, `pause`, `settings`).
 - [ ] A failed Maestro job offers the Maestro output and the Metro log for download.
 - [ ] The workflow starts on the agreed triggers and on nothing else.

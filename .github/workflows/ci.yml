@@ -47,3 +47,42 @@ jobs:
 
       - name: Run the unit tests
         run: pnpm test
+
+  kotlin-tests:
+    name: Robolectric Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up the project
+        uses: ./.github/actions/setup
+
+      - name: Generate the native project
+        run: pnpm android:prebuild
+
+      - name: Set up Java
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            modules/*/android/build.gradle
+          cache-path: |
+            ~/.gradle/caches
+            ~/.m2/repository
+
+      - name: Run the Kotlin tests
+        working-directory: android
+        run: ./gradlew :chime-tray:testDebugUnitTest --no-daemon
+
+      - name: Upload the test report
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: kotlin-test-report
+          path: modules/*/android/build/reports/tests/
+          retention-days: 7
