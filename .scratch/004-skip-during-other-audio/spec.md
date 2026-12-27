@@ -71,7 +71,8 @@ Other Audio is media, video, games, navigation prompts, voice assistants, alarms
 - **Settings parsing (Vitest)**: a stored `chimeDuringOtherAudio` is restored; missing or non-boolean values fall back to true with the other fields kept; fresh-install defaults have it on. Prior art: the existing settings parsing tests.
 - **Maestro settings flow (Android emulator, ADR 0002)**: asserts that "Chime during other audio" is shown below the Volume slider and above "Vibrate with sound". Prior art: the vibration switch assertions in the settings flow.
 - **Maestro Chime flow**: unchanged, as the regression check that a Chime is still delivered with the new default; nothing plays on the emulator.
-- **Manual checklist on a real Android phone**, for the native skip and the lowering no automated seam reaches:
+- **Kotlin (Robolectric, `modules/chime-tray`)**: a Chime plays directly when Android grants the focus, or refuses it without Other Audio; it plays by the service when the focus is refused during Other Audio, and directly when Android refuses the service, with an exception or silently; with the switch off it stays silent during Other Audio and sounds without it.
+- **Manual checklist on a real Android phone**, for how a real phone and other apps behave, which Robolectric only simulates:
     - Switch off, Spotify playing: no sound, no vibration, no tray notification.
     - Switch off, Spotify paused: the Chime sounds.
     - Switch off, a video, navigation prompts, and Spotify at media volume 0: skipped each time.
@@ -89,7 +90,7 @@ Other Audio is media, video, games, navigation prompts, voice assistants, alarms
     - Silent Ringer Mode, and Do Not Disturb, with Spotify playing and the switch on and off: no sound, the tray notification behaves as before.
     - A Chime Sound preview while Spotify plays: plays and ducks Spotify.
     - After a skipped Chime, with the Other Audio stopped: the next Chime sounds.
-- No new seams: no Kotlin unit tests, as in the earlier specs, since the project has no JVM test setup; a Maestro flow with real Other Audio was rejected because Maestro can't start playback in another app.
+- A Maestro flow with real Other Audio was rejected because Maestro can't start playback in another app.
 
 ## Out of Scope
 

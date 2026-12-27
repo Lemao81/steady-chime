@@ -94,7 +94,7 @@ On Android, Settings gets a Volume slider under the Chime Sound picker. It sets 
     - a Chime while the app is open uses the Chime Volume;
     - slider and picker previews play in silent mode;
     - Android's notification settings show only the Chime channels in use, no per-sound channels.
-- No new Kotlin unit-test seam: the project has no JVM test setup, and the native decision is a handful of checks on Android system state that tests would mostly mock.
+- **Kotlin (Robolectric)**: none were written with this feature. `modules/chime-tray` has had a test setup since feature 004, so a change to the native decision (sound, vibration or nothing by phone state) covers it there.
 
 ## Out of Scope
 

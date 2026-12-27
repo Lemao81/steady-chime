@@ -20,7 +20,7 @@ On Android, every Chime is played by the app at the Chime Volume instead of by t
 - The app requires Android 8 (API 26) or later through `expo-build-properties`, so the native code has no Android 7 branches (decided during step 3).
 - The notification data also carries the Chime vibration pattern, for vibrating in vibrate mode. On Android 8 to 12 that vibration uses the deprecated `Vibrator.vibrate(effect, AudioAttributes)`, the only call there that carries the notification usage, with its deprecation warning suppressed (decided during step 4).
 - A Chime sounds in Do Not Disturb when the user lets the Chime channel override it, so that deliberately letting SteadyChime through works (decided during step 4). Android offers apps no public way to read whether the active Do Not Disturb mode lets such channels through, so only the channel's own setting is checked.
-- No Kotlin unit tests (spec, Testing Decisions); the phone-state behaviour is verified by the manual checklist below.
+- The phone-state behaviour is verified (spec, Testing Decisions) by the manual checklist below.
 
 ## Acceptance
 

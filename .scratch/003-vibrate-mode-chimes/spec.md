@@ -64,7 +64,8 @@ Android Settings get two clearly labelled vibration switches. The existing one i
     - Switching from Vibrate back to Ring Ringer Mode: the next Chime sounds.
     - Silent Ringer Mode: no sound, no vibration, quiet notification, as before.
     - The Next Chime on Home still shows in Vibrate Ringer Mode.
-- No new Kotlin unit-test seam, as in the Chime Volume spec: the project has no JVM test setup, and the native change is one check on Android system state. A Maestro flow in Vibrate Ringer Mode was rejected because Maestro can't set the Ringer Mode and `pnpm test:e2e` can't do the host-side `adb` step.
+- **Kotlin (Robolectric)**: none were written with this feature. `modules/chime-tray` has had a test setup since feature 004, so a change to the Ringer Mode check covers it there.
+- A Maestro flow in Vibrate Ringer Mode was rejected because Maestro can't set the Ringer Mode and `pnpm test:e2e` can't do the host-side `adb` step.
 
 ## Out of Scope
 

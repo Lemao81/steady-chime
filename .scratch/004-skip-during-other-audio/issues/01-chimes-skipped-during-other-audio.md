@@ -20,7 +20,7 @@ On Android, a new "Chime during other audio" switch, on by default and directly 
 - Steps 2 and 3 change native code in `modules/chime-tray`: regenerate the native project and reinstall the dev build before testing.
 - The service was proven by a prototype on Android 17 (spec, Further Notes). Testing it needs the app in the background for longer than the 10 s of the "Chime in 10 s" button, because Android grants an app it has just seen on screen extra rights for a few seconds; use a scheduled Chime or raise the delay locally.
 - The prototype's code is on the local branch `prototype/duck-service` (`git show prototype/duck-service`). Use it as a reference for the service calls and the manifest, not as finished code: it only detects music, and the Chime is lost if Android refuses the service after it has started.
-- No Kotlin unit tests and no Maestro flow with real Other Audio (spec, Testing Decisions); the skip and the lowering are verified by the manual checklist below.
+- No Maestro flow with real Other Audio (spec, Testing Decisions); the skip and the choice between direct and service playback are covered by Robolectric tests in `modules/chime-tray`, and their effect on a real phone by the manual checklist below.
 
 ## Acceptance
 

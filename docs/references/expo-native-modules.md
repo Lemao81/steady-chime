@@ -10,6 +10,8 @@ cd android && bash gradlew :<name>:compileDebugKotlin
 
 Done when it ends with `BUILD SUCCESSFUL`. A run that fails with "Approval required" for a host needs that host allowed; see the network note in `sandbox-android-sdk.md`. Device builds stay on the host.
 
+Cover a decision that depends on phone state or a system service's answer with a Robolectric test in the module. When a module has tests, run `:<name>:testDebugUnitTest` instead of the compile task; it compiles the module too.
+
 ## Depending on another Expo package
 
 Packages whose `expo-module.config.json` has an `android.publication` entry are linked as prebuilt AARs, so `project(':<package>')` does not exist. In the module's `build.gradle`, depend on the published artifact, read from that entry, and fall back to the Gradle project when the package is built from source. Resolve `package.json` and read the config beside it, because a package's `exports` can hide `expo-module.config.json` (`@expo/ui` does):

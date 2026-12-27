@@ -17,7 +17,7 @@ On Android, the existing Vibrate setting becomes "Vibrate with sound", and a new
 - expo-notifications schedules a daily Chime's next trigger independently of presentation, so a skipped Chime doesn't stop later ones.
 - Every installation is removed before this version is installed, so nothing handles an old stored `vibrate` value or old channels.
 - Step 3 changes native code in `modules/chime-tray`: regenerate the native project and reinstall the dev build before testing.
-- No Kotlin unit tests (spec, Testing Decisions); the Ringer Mode behaviour is verified by the manual checklist below.
+- The Ringer Mode behaviour is verified (spec, Testing Decisions) by the manual checklist below.
 
 ## Acceptance
 
