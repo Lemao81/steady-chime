@@ -37,6 +37,10 @@ The Android scripts in `package.json` call `adb` directly, so the Android SDK's 
 
 If the SDK lives elsewhere, add `platform-tools` inside `ANDROID_HOME`. Check it with `adb version` in a new terminal.
 
+### Android Studio
+
+Open the `android` folder in the repo root; the native modules from `modules/` appear there after the Gradle sync. When the sync fails with `A restricted method in java.lang.System has been called`, Android Studio has set Gradle to a Java version that is too new: replace the content of `android/gradle/gradle-daemon-jvm.properties` with `toolchainVersion=17` and sync again. This can recur after `pnpm android:prebuild`.
+
 ### E2E tests
 
 `pnpm test:e2e` needs Metro running (`pnpm android:start:dev`) and the phone connected over USB. When every flow fails at once with `DeviceServerDiedException`, Maestro's driver on the phone is stuck, usually after an interrupted run. Stop Metro with Ctrl+C in its terminal, run `pnpm test:e2e:reset` (uninstalls the driver and restarts adb), then start Metro again with `pnpm android:start:dev`, which also restores the `adb reverse` mapping.
