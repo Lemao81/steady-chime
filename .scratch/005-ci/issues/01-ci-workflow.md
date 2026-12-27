@@ -5,23 +5,21 @@ Blocked by: None (can start immediately)
 
 One GitHub Actions workflow, `.github/workflows/ci.yml`, runs every check the project has: lint and typecheck, the unit tests, the Kotlin tests of the native modules, and all Maestro flows against the Android dev app on an emulator. Each kind of check is its own job, so a failed run names what broke (`docs/references/github-actions.md`). The checks, the flows and the app stay as they are (ADR 0002).
 
-## Open decisions (ask the user before starting)
-
-- **Trigger**: pushes to `main`, pull requests, by hand, or a mix? The draft runs on pushes to `main` and by hand, and skips pushes that change only Markdown. The trigger covers all jobs; if the Maestro job should run less often than the quick ones, it needs a condition of its own.
-- **Gradle caching**: `docs/references/github-actions.md` allows caching only through `actions/setup-node`, so on every run the Maestro job compiles all native code, and the Kotlin test job compiles the module with its dependencies and downloads Robolectric's Android image. Keep that, or allow a Gradle cache and change the rule?
-
 ## Decisions
 
 - One workflow file named `ci.yml` holds everything CI runs, including the lint and type checks, instead of a separate E2E workflow (user, 2026-12-26).
 - CI also runs the Robolectric tests of the native modules (user, 2026-12-27). They are a job of their own, because they need Java and the generated `android/` folder, which the Vitest job does without.
+- CI runs on pushes to `main` and by hand, and skips pushes that change only Markdown (user, 2026-12-27).
+- The Maestro job runs on the same triggers as the other jobs (user, 2026-12-27).
+- The two Gradle jobs cache Gradle's downloads, for the same reason the pnpm store is cached; `docs/references/github-actions.md` now covers both (user, 2026-12-27).
 
 ## Steps
 
 Recheck the versions of the actions and of Maestro before each step.
 
-1. **Lint, type and unit test jobs**: create the setup action `.github/actions/setup/action.yml` and `.github/workflows/ci.yml` with the jobs "Lint and typecheck" and "Vitest Unit Tests" from the drafts below, adjusted to the trigger decision.
+1. **Lint, type and unit test jobs**: create the setup action `.github/actions/setup/action.yml` and `.github/workflows/ci.yml` with the jobs "Lint and typecheck" and "Vitest Unit Tests" from the drafts below.
 2. **Kotlin test job**: add the job "Robolectric Unit Tests" from the draft. Its Gradle command names each module that has tests (`chime-tray` as of 2026-12-27); add any that gained some since.
-3. **Maestro job**: add the job "Maestro E2E Tests" from the draft, adjusted to the decisions above.
+3. **Maestro job**: add the job "Maestro E2E Tests" from the draft.
 
 ## Findings (2026-12-26)
 
@@ -42,6 +40,12 @@ Why the Kotlin test job is built this way (2026-12-27):
 - `android/` is git-ignored, so the job generates it before it can call Gradle.
 - `testDebugUnitTest` without a module name would also run the tests of every linked package, so the command names the module.
 - Java stays at 17, as for the build. The tests simulate API 35, the newest Robolectric supports on it; API 36 needs Java 21.
+
+How the Gradle cache works (2026-12-27, `src/cache.ts` of `actions/setup-java` at v6.3.0):
+
+- `cache: gradle` saves `~/.gradle/caches` under a key hashed from the Gradle files present when the action runs, so the drafts set up Java after generating `android/`.
+- A restored key is not saved again. With equal keys the Kotlin job, probably the faster one, would save its small cache first and the Maestro job's downloads would never be cached, so the Kotlin job hashes other files (`cache-dependency-path`).
+- To check in step 2: Robolectric probably downloads its Android image to `~/.m2/repository` (from memory), which the draft therefore adds through `cache-path`.
 
 Checked in the sandbox:
 
@@ -83,11 +87,13 @@ runs:
   steps:
     - name: Set up pnpm
       uses: pnpm/action-setup@v6.1.1
+
     - name: Set up Node
       uses: actions/setup-node@v7.2.0
       with:
         node-version-file: package.json
         cache: pnpm
+
     - name: Install dependencies
       shell: bash
       run: pnpm install --frozen-lockfile
@@ -119,12 +125,16 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7.0.1
+
       - name: Set up the project
         uses: ./.github/actions/setup
-      - name: Check with Biome
-        run: pnpm bm:check:ci
+
       - name: Lint with ESLint
         run: pnpm es:lint
+
+      - name: Check with Biome
+        run: pnpm bm:check:ci
+
       - name: Check types
         run: pnpm typecheck
 
@@ -135,8 +145,10 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7.0.1
+
       - name: Set up the project
         uses: ./.github/actions/setup
+
       - name: Run the unit tests
         run: pnpm test
 
@@ -147,18 +159,30 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7.0.1
+
       - name: Set up the project
         uses: ./.github/actions/setup
+
+      - name: Generate the native project
+        run: pnpm android:prebuild
+
       - name: Set up Java
         uses: actions/setup-java@v6.3.0
         with:
           distribution: temurin
           java-version: 17
-      - name: Generate the native project
-        run: pnpm android:prebuild
+          cache: gradle
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            modules/*/android/build.gradle
+          cache-path: |
+            ~/.gradle/caches
+            ~/.m2/repository
+
       - name: Run the Kotlin tests
         working-directory: android
         run: ./gradlew :chime-tray:testDebugUnitTest --no-daemon
+
       - name: Upload the test report
         if: failure()
         uses: actions/upload-artifact@v7.0.2
@@ -176,34 +200,43 @@ jobs:
     steps:
       - name: Check out the repository
         uses: actions/checkout@v7.0.1
+
       - name: Set up the project
         uses: ./.github/actions/setup
-      - name: Set up Java
-        uses: actions/setup-java@v6.3.0
-        with:
-          distribution: temurin
-          java-version: 17
+
       - name: Install Maestro
         run: |
           curl --fail --silent --show-error --location --output "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+
       - name: Generate the native project
         run: pnpm android:prebuild
+
+      - name: Set up Java
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
       - name: Build the dev app
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64
+
       - name: Start Metro
         env:
           EXPO_PACKAGER_PROXY_URL: http://localhost:8081
         run: |
           nohup pnpm start > "$RUNNER_TEMP/metro.log" 2>&1 &
           curl --fail --silent --retry 60 --retry-connrefused --retry-delay 1 http://localhost:8081/status
+
       - name: Enable hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+
       - name: Run the Maestro flows
         uses: ReactiveCircus/android-emulator-runner@v2.38.0
         with:
@@ -216,6 +249,7 @@ jobs:
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             pnpm _android:adb:reverse
             pnpm test:e2e
+
       - name: Upload the Maestro output
         if: failure()
         uses: actions/upload-artifact@v7.0.2

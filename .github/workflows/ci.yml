@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**/*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-typecheck:
+    name: Lint and typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up the project
+        uses: ./.github/actions/setup
+
+      - name: Lint with ESLint
+        run: pnpm es:lint
+
+      - name: Check with Biome
+        run: pnpm bm:check:ci
+
+      - name: Check types
+        run: pnpm typecheck
+
+  unit-tests:
+    name: Vitest Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up the project
+        uses: ./.github/actions/setup
+
+      - name: Run the unit tests
+        run: pnpm test

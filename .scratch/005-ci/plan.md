@@ -6,6 +6,6 @@ When the last step of an issue is ticked, set the issue's `Status:` to `resolved
 
 ## [01 CI workflow](issues/01-ci-workflow.md)
 
-- [ ] 1.1 Lint, type and unit test jobs
+- [x] 1.1 Lint, type and unit test jobs
 - [ ] 1.2 Kotlin test job
 - [ ] 1.3 Maestro job
