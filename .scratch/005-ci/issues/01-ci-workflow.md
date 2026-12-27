@@ -3,23 +3,25 @@
 Status: ready-for-agent
 Blocked by: None (can start immediately)
 
-One GitHub Actions workflow, `.github/workflows/ci.yml`, runs every check the project has: lint and typecheck, the unit tests, and all Maestro flows against the Android dev app on an emulator. Each kind of check is its own job, so a failed run names what broke (`docs/references/github-actions.md`). The checks, the flows and the app stay as they are (ADR 0002).
+One GitHub Actions workflow, `.github/workflows/ci.yml`, runs every check the project has: lint and typecheck, the unit tests, the Kotlin tests of the native modules, and all Maestro flows against the Android dev app on an emulator. Each kind of check is its own job, so a failed run names what broke (`docs/references/github-actions.md`). The checks, the flows and the app stay as they are (ADR 0002).
 
 ## Open decisions (ask the user before starting)
 
 - **Trigger**: pushes to `main`, pull requests, by hand, or a mix? The draft runs on pushes to `main` and by hand, and skips pushes that change only Markdown. The trigger covers all jobs; if the Maestro job should run less often than the quick ones, it needs a condition of its own.
-- **Gradle caching**: `docs/references/github-actions.md` allows caching only through `actions/setup-node`, so the draft compiles all native code on every run. Keep that, or allow a Gradle cache and change the rule?
+- **Gradle caching**: `docs/references/github-actions.md` allows caching only through `actions/setup-node`, so on every run the Maestro job compiles all native code, and the Kotlin test job compiles the module with its dependencies and downloads Robolectric's Android image. Keep that, or allow a Gradle cache and change the rule?
 
 ## Decisions
 
 - One workflow file named `ci.yml` holds everything CI runs, including the lint and type checks, instead of a separate E2E workflow (user, 2026-12-26).
+- CI also runs the Robolectric tests of the native modules (user, 2026-12-27). They are a job of their own, because they need Java and the generated `android/` folder, which the Vitest job does without.
 
 ## Steps
 
 Recheck the versions of the actions and of Maestro before each step.
 
 1. **Lint, type and unit test jobs**: create the setup action `.github/actions/setup/action.yml` and `.github/workflows/ci.yml` with the jobs "Lint and typecheck" and "Unit tests" from the drafts below, adjusted to the trigger decision.
-2. **Maestro job**: add the job "Maestro flows on Android" from the draft, adjusted to the decisions above.
+2. **Kotlin test job**: add the job "Kotlin tests" from the draft. Its Gradle command names each module that has tests (`chime-tray` as of 2026-12-27); add any that gained some since.
+3. **Maestro job**: add the job "Maestro flows on Android" from the draft, adjusted to the decisions above.
 
 ## Findings (2026-12-26)
 
@@ -34,17 +36,26 @@ Why the Maestro job is built this way:
 - The generated `android/gradle.properties` builds four architectures; the emulator needs only `x86_64`.
 - Maestro's release files sit under the tag `cli-<version>`; the same URL with `v<version>` returns 404.
 
+Why the Kotlin test job is built this way (2026-12-27):
+
+- Robolectric simulates Android on the JVM, so the job needs no emulator and no Metro.
+- `android/` is git-ignored, so the job generates it before it can call Gradle.
+- `testDebugUnitTest` without a module name would also run the tests of every linked package, so the command names the module.
+- Java stays at 17, as for the build. The tests simulate API 35, the newest Robolectric supports on it; API 36 needs Java 21.
+
 Checked in the sandbox:
 
 - `biome ci`, `eslint .`, `tsc --noEmit` and `vitest run` pass in a fresh clone without the git-ignored `expo-env.d.ts` and `.expo/`, so the quick jobs need no code generation. The clone used the existing `node_modules`.
 - `CI=1 expo start` runs without a terminal, answers on `/status`, and built the Android bundle in 4 s (Metro's cache may have been warm).
 - `system-images;android-36;google_apis;x86_64` exists; 36 is the app's target SDK.
 - The Maestro 2.14.0 download exists.
+- `:chime-tray:testDebugUnitTest` passes with 7 tests on Java 17. Its task list holds no CMake task and covers four projects: `chime-tray`, `expo-modules-core`, `expo-notifications` and `react-native-worklets`.
 - The repository is public. Standard runners being free for public repositories is from memory, not looked up.
 
 Not proven:
 
 - The workflow has never run, and the dev app was not built with the draft's Gradle command.
+- The Kotlin tests have not run in a fresh clone; the sandbox had a generated `android/` folder and warm Gradle caches.
 - The flows have not run on this emulator. System screens (permission prompt, exact alarm settings, notification shade) and the screen size may differ from the emulator on the host.
 - The run time is unknown; the native build is probably the longest part.
 
@@ -129,6 +140,33 @@ jobs:
       - name: Run the unit tests
         run: pnpm test
 
+  kotlin-tests:
+    name: Kotlin tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7.0.1
+      - name: Set up the project
+        uses: ./.github/actions/setup
+      - name: Set up Java
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Generate the native project
+        run: pnpm android:prebuild
+      - name: Run the Kotlin tests
+        working-directory: android
+        run: ./gradlew :chime-tray:testDebugUnitTest --no-daemon
+      - name: Upload the test report
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: kotlin-test-report
+          path: modules/*/android/build/reports/tests/
+          retention-days: 7
+
   maestro-android:
     name: Maestro flows on Android
     runs-on: ubuntu-latest
@@ -191,7 +229,8 @@ jobs:
 
 ## Acceptance
 
-- [ ] A run on GitHub shows "Lint and typecheck", "Unit tests" and "Maestro flows on Android" as separate jobs, and the first two pass.
+- [ ] A run on GitHub shows "Lint and typecheck", "Unit tests", "Kotlin tests" and "Maestro flows on Android" as separate jobs, and the first three pass.
+- [ ] A failed Kotlin test job offers the test report for download.
 - [ ] The Maestro job passes with all four flows (`activate`, `chime`, `pause`, `settings`).
 - [ ] A failed Maestro job offers the Maestro output and the Metro log for download.
 - [ ] The workflow starts on the agreed triggers and on nothing else.
