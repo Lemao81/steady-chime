@@ -32,6 +32,7 @@ Why the Maestro job is built this way:
 - No step needs a secret.
 - The emulator needs KVM. The emulator action's README recommends `ubuntu-latest` with the udev rule used in the draft.
 - The emulator action runs each line of `script` in its own `sh -c`, so Metro starts in a step of its own before it.
+- `emulator-options` repeats the emulator action's defaults except for `-gpu`: the action's own `swiftshader_indirect` loads the emulator's old SwiftShader renderer, which several projects report crashing with `device offline`; `software` loads ANGLE (both seen in the logs of emulator 37.3.10, 2026-12-28).
 - The generated `android/gradle.properties` builds four architectures; the emulator needs only `x86_64`.
 - Maestro's release files sit under the tag `cli-<version>`; the same URL with `v<version>` returns 404.
 
@@ -66,12 +67,12 @@ Seen on GitHub:
 - Pushes to `main` and a start by hand each started the workflow (2026-12-27).
 - The push of step 1 (`bc41fea`) started the workflow; "Lint and typecheck" (29 s) and "Vitest Unit Tests" (21 s) passed (2026-12-27).
 - The Kotlin job of step 2 (`e8dc524`) passed in both of its runs. The second one restored the Gradle cache in 22 s and took 2 min 42 s in total (2026-12-27).
+- The Maestro job's first run (`486ae33`) built and installed the app and passed `activate` and `chime`. In `settings` the emulator went offline within 1.5 s of the tap on `30 min`, so `pause` failed too (2026-12-28).
 
 Not proven:
 
-- The Maestro job has never run on GitHub.
-- The flows have not run on this emulator. System screens (permission prompt, exact alarm settings, notification shade) and the screen size may differ from the emulator on the host.
-- The run time is unknown; the native build is probably the longest part.
+- That the old renderer took the emulator offline. The emulator process still answered afterwards, whereas in the reported crashes it died.
+- `settings` after the tap on `30 min`, and `pause`, have not run on this emulator.
 
 Limits:
 
@@ -81,6 +82,7 @@ Limits:
 Sources:
 
 - Emulator action: https://github.com/ReactiveCircus/android-emulator-runner (README; `src/main.ts` and `src/script-parser.ts` at v2.38.0)
+- Emulator going offline with the old renderer: https://github.com/expo/eas-cli/issues/4928, https://github.com/bdero/flutter_scene/issues/314
 - Maestro installer: https://github.com/mobile-dev-inc/maestro/blob/main/scripts/install.sh. The sandbox firewall blocks `get.maestro.mobile.dev`.
 - System images: https://dl.google.com/android/repository/sys-img/google_apis/sys-img2-3.xml
 
@@ -254,6 +256,7 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
+          emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim
           script: |
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
             pnpm android:adb:reverse
@@ -281,5 +284,5 @@ jobs:
 - [ ] A run on GitHub shows "Lint and typecheck", "Vitest Unit Tests", "Robolectric Unit Tests" and "Maestro E2E Tests" as separate jobs, and the first three pass. (The first three pass on GitHub; open until the first run with the Maestro job.)
 - [ ] A failed Kotlin test job offers the test report for download. (Built in step 2; open until a failed run on GitHub shows it.)
 - [ ] The Maestro job passes with all four flows (`activate`, `chime`, `pause`, `settings`). (Built in step 3; open until a run on GitHub shows it.)
-- [ ] A failed Maestro job offers the Maestro output and the Metro log for download. (Built in step 3; open until a failed run on GitHub shows it.)
+- [x] A failed Maestro job offers the Maestro output and the Metro log for download. (Both downloaded with `pnpm gh:ci-results` after the run of `486ae33`, 2026-12-28.)
 - [ ] The workflow starts on the agreed triggers and on nothing else. (A push to `main` and a start by hand both started it; open until a push that changes only Markdown shows no run.)
