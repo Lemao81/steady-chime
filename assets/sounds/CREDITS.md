@@ -11,3 +11,5 @@ All Chime Sounds are from [Freesound](https://freesound.org) and dedicated to th
 | `jaw_harp.wav` | `jaw-harp` | Jaw Harp | Maulharfe | jackpatrick889 | https://freesound.org/s/653558 | CC0 |
 | `harmonic_guitar.wav` | `harmonic-guitar` | Harmonic Guitar | Gitarre Harmonisch | BStateham | https://freesound.org/s/141524 | CC0 |
 | `boom_piano.wav` | `boom-piano` | Boom Piano | Boom Piano | johnnypanic | https://freesound.org/s/789143 | CC0 |
+
+The loudness of each file was adjusted from its original so that all Chime Sounds are about equally loud on a phone speaker.
