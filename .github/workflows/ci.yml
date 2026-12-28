@@ -86,3 +86,77 @@ jobs:
           name: kotlin-test-report
           path: modules/*/android/build/reports/tests/
           retention-days: 7
+
+  maestro-android:
+    name: Maestro E2E Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      MAESTRO_VERSION: 2.14.0
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Set up the project
+        uses: ./.github/actions/setup
+
+      - name: Install Maestro
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Generate the native project
+        run: pnpm android:prebuild
+
+      - name: Set up Java
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Build the dev app
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64
+
+      - name: Start Metro
+        env:
+          EXPO_PACKAGER_PROXY_URL: http://localhost:8081
+        run: |
+          nohup pnpm start > "$RUNNER_TEMP/metro.log" 2>&1 &
+          curl -fs --retry 60 --retry-connrefused --retry-delay 1 http://localhost:8081/status
+
+      - name: Enable hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control -R
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run the Maestro flows
+        uses: ReactiveCircus/android-emulator-runner@v2.38.0
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          script: |
+            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+            pnpm android:adb:reverse
+            pnpm test:e2e
+
+      - name: Upload the Maestro output
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: maestro-output
+          path: maestro-output/local/
+          retention-days: 7
+
+      - name: Upload the Metro log
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: metro-log
+          path: ${{ runner.temp }}/metro.log
+          retention-days: 7

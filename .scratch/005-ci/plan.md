@@ -8,4 +8,4 @@ When the last step of an issue is ticked, set the issue's `Status:` to `resolved
 
 - [x] 1.1 Lint, type and unit test jobs
 - [x] 1.2 Kotlin test job
-- [ ] 1.3 Maestro job
+- [x] 1.3 Maestro job

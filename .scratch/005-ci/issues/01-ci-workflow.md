@@ -1,6 +1,6 @@
 # 01 CI workflow
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: None (can start immediately)
 
 One GitHub Actions workflow, `.github/workflows/ci.yml`, runs every check the project has: lint and typecheck, the unit tests, the Kotlin tests of the native modules, and all Maestro flows against the Android dev app on an emulator. Each kind of check is its own job, so a failed run names what broke (`docs/references/github-actions.md`). The checks, the flows and the app stay as they are (ADR 0002).
@@ -12,6 +12,7 @@ One GitHub Actions workflow, `.github/workflows/ci.yml`, runs every check the pr
 - CI runs on pushes to `main` and by hand, and skips pushes that change only Markdown (user, 2026-12-27).
 - The Maestro job runs on the same triggers as the other jobs (user, 2026-12-27).
 - The two Gradle jobs cache Gradle's downloads, for the same reason the pnpm store is cached; `docs/references/github-actions.md` now covers both (user, 2026-12-27).
+- Maestro writes local runs to `maestro-output/local/`; `pnpm gh:ci-results` downloads the last failed CI run to `maestro-output/ci/`, so an agent can examine it (user, 2026-12-28). The Metro log is an artifact of its own, so the downloaded Maestro output has the same layout as a local run.
 
 ## Steps
 
@@ -26,7 +27,7 @@ Recheck the versions of the actions and of Maestro before each step.
 Why the Maestro job is built this way:
 
 - The flows need the dev build with Metro running, not a release APK: `.maestro/subflows/launch.yaml` opens the app through `steadychime-dev://expo-development-client`, and the flows use the "Scheduled Chimes" count and the "Chime in 10 s" button, which exist only under `__DEV__` (`src/app/(home)/index.tsx`).
-- `launch.yaml` opens Metro at `localhost:8081` unless `METRO_URL` is set, so the emulator needs `adb reverse tcp:8081 tcp:8081`, which `_android:adb:reverse` does.
+- `launch.yaml` opens Metro at `localhost:8081` unless `METRO_URL` is set, so the emulator needs `adb reverse tcp:8081 tcp:8081`, which `android:adb:reverse` does.
 - Without `APP_VARIANT`, `app.config.ts` gives the app the id `com.lemao81.steadychime.dev`, which the flows expect.
 - No step needs a secret.
 - The emulator needs KVM. The emulator action's README recommends `ubuntu-latest` with the udev rule used in the draft.
@@ -46,25 +47,29 @@ How the Gradle cache works (2026-12-27, `src/cache.ts` of `actions/setup-java` a
 - `cache: gradle` saves `~/.gradle/caches` under a key hashed from the Gradle files present when the action runs, so the drafts set up Java after generating `android/`.
 - A restored key is not saved again. With equal keys the Kotlin job, probably the faster one, would save its small cache first and the Maestro job's downloads would never be cached, so the Kotlin job hashes other files (`cache-dependency-path`).
 - Robolectric downloads its Android image to `~/.m2/repository` (198 MB, seen in the sandbox), outside Gradle's own cache, so the Kotlin job adds that folder through `cache-path`. The input replaces the default path, so `~/.gradle/caches` is listed too.
-- The Kotlin job fills `~/.gradle/caches` with 3.5 GB before compression. GitHub's limit for all caches of a repository is 10 GB (from memory), so check the sizes once both Gradle jobs have run.
+- The Kotlin job fills `~/.gradle/caches` with 3.5 GB before compression; its cache on GitHub is 1.8 GB (2026-12-27). GitHub's limit for all caches of a repository is 10 GB (from memory), so check the sizes once the Maestro job has run too.
 
 Checked in the sandbox:
 
 - `biome ci`, `eslint .`, `tsc --noEmit` and `vitest run` pass in a fresh clone without the git-ignored `expo-env.d.ts` and `.expo/`, so the quick jobs need no code generation. The clone used the existing `node_modules`.
 - `CI=1 expo start` runs without a terminal, answers on `/status`, and built the Android bundle in 4 s (Metro's cache may have been warm).
+- The job's Metro step returns after 3 s with Metro running, and Metro gives the app URLs on `localhost:8081` (2026-12-27).
 - `system-images;android-36;google_apis;x86_64` exists; 36 is the app's target SDK.
-- The Maestro 2.14.0 download exists.
+- The Maestro 2.14.0 download exists, and the job's install commands give a working `maestro` on Java 17.
 - `:chime-tray:testDebugUnitTest` passes with 7 tests on Java 17. Its task list holds no CMake task and covers four projects: `chime-tray`, `expo-modules-core`, `expo-notifications` and `react-native-worklets`.
 - The Kotlin job's prebuild and Gradle command pass in a fresh clone with an empty Gradle home on Java 17: 7 tests, 6 min 30 s on 20 cores (2026-12-27). The clone used a copy of the existing `node_modules`, and Robolectric's Android image was already downloaded.
+- The Maestro job's prebuild and Gradle command pass in a fresh clone on Java 17: 9 min 28 s on 20 cores, with most of Gradle's downloads already cached. The APK is 100 MB, holds only `x86_64` libraries and has the app id the flows expect (2026-12-27).
 - The repository is public. Standard runners being free for public repositories is from memory, not looked up.
 
 Seen on GitHub:
 
+- Pushes to `main` and a start by hand each started the workflow (2026-12-27).
 - The push of step 1 (`bc41fea`) started the workflow; "Lint and typecheck" (29 s) and "Vitest Unit Tests" (21 s) passed (2026-12-27).
+- The Kotlin job of step 2 (`e8dc524`) passed in both of its runs. The second one restored the Gradle cache in 22 s and took 2 min 42 s in total (2026-12-27).
 
 Not proven:
 
-- The Kotlin and Maestro jobs have never run on GitHub, and the dev app was not built with the draft's Gradle command.
+- The Maestro job has never run on GitHub.
 - The flows have not run on this emulator. System screens (permission prompt, exact alarm settings, notification shade) and the screen size may differ from the emulator on the host.
 - The run time is unknown; the native build is probably the longest part.
 
@@ -211,7 +216,7 @@ jobs:
 
       - name: Install Maestro
         run: |
-          curl --fail --silent --show-error --location --output "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
+          curl -fsSL -o "$RUNNER_TEMP/maestro.zip" "https://github.com/mobile-dev-inc/maestro/releases/download/cli-$MAESTRO_VERSION/maestro.zip"
           unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
           echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
 
@@ -234,12 +239,12 @@ jobs:
           EXPO_PACKAGER_PROXY_URL: http://localhost:8081
         run: |
           nohup pnpm start > "$RUNNER_TEMP/metro.log" 2>&1 &
-          curl --fail --silent --retry 60 --retry-connrefused --retry-delay 1 http://localhost:8081/status
+          curl -fs --retry 60 --retry-connrefused --retry-delay 1 http://localhost:8081/status
 
       - name: Enable hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
+          sudo udevadm control -R
           sudo udevadm trigger --name-match=kvm
 
       - name: Run the Maestro flows
@@ -249,10 +254,9 @@ jobs:
           target: google_apis
           arch: x86_64
           profile: pixel_7
-          # TODO when building this job: make `_android:adb:reverse` a public script. Rename it to `android:adb:reverse` in package.json, in its two callers there (`android:run:dev`, `android:start:dev`) and below, then delete this comment.
           script: |
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-            pnpm _android:adb:reverse
+            pnpm android:adb:reverse
             pnpm test:e2e
 
       - name: Upload the Maestro output
@@ -260,16 +264,22 @@ jobs:
         uses: actions/upload-artifact@v7.0.2
         with:
           name: maestro-output
-          path: |
-            maestro-output/
-            ${{ runner.temp }}/metro.log
+          path: maestro-output/local/
+          retention-days: 7
+
+      - name: Upload the Metro log
+        if: failure()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: metro-log
+          path: ${{ runner.temp }}/metro.log
           retention-days: 7
 ```
 
 ## Acceptance
 
-- [ ] A run on GitHub shows "Lint and typecheck", "Vitest Unit Tests", "Robolectric Unit Tests" and "Maestro E2E Tests" as separate jobs, and the first three pass.
+- [ ] A run on GitHub shows "Lint and typecheck", "Vitest Unit Tests", "Robolectric Unit Tests" and "Maestro E2E Tests" as separate jobs, and the first three pass. (The first three pass on GitHub; open until the first run with the Maestro job.)
 - [ ] A failed Kotlin test job offers the test report for download. (Built in step 2; open until a failed run on GitHub shows it.)
-- [ ] The Maestro job passes with all four flows (`activate`, `chime`, `pause`, `settings`).
-- [ ] A failed Maestro job offers the Maestro output and the Metro log for download.
-- [ ] The workflow starts on the agreed triggers and on nothing else.
+- [ ] The Maestro job passes with all four flows (`activate`, `chime`, `pause`, `settings`). (Built in step 3; open until a run on GitHub shows it.)
+- [ ] A failed Maestro job offers the Maestro output and the Metro log for download. (Built in step 3; open until a failed run on GitHub shows it.)
+- [ ] The workflow starts on the agreed triggers and on nothing else. (A push to `main` and a start by hand both started it; open until a push that changes only Markdown shows no run.)
