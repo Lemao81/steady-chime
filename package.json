@@ -30,11 +30,11 @@
     "bm:check:ci": "biome ci",
     "bm:check:dev": "biome check",
     "bm:fix": "biome check --write",
-    "_empty:ci-results": "node scripts/empty-ci-results.mjs",
+    "_gh:ci-empty-results": "node scripts/empty-ci-results.mjs",
     "_gh:ci-run-id": "gh run list -w ci.yml -s failure -L 1 --json databaseId -q '.[0].databaseId'",
     "_gh:ci-log": "gh run view $(pnpm -s _gh:ci-run-id) --log-failed > test-results/ci/ci-failed.log",
     "_gh:ci-test-results": "gh run download $(pnpm -s _gh:ci-run-id) -n test-results -D test-results/ci",
-    "gh:ci-results": "run-s _empty:ci-results _gh:ci-log _gh:ci-test-results"
+    "gh:ci-results": "run-s _gh:ci-empty-results _gh:ci-log _gh:ci-test-results"
   },
   "devEngines": {
     "runtime": {
