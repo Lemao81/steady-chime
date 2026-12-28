@@ -121,6 +121,7 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64
 
       - name: Start Metro
+        id: metro
         env:
           EXPO_PACKAGER_PROXY_URL: http://localhost:8081
         run: |
@@ -146,18 +147,16 @@ jobs:
             pnpm android:adb:reverse
             pnpm test:e2e
 
-      - name: Upload the Maestro output
-        if: failure()
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: maestro-output
-          path: maestro-output/local/
-          retention-days: 7
+      - name: Add the Metro log to the test results
+        if: failure() && steps.metro.outcome != 'skipped'
+        run: |
+          mkdir -p test-results/local
+          cp "$RUNNER_TEMP/metro.log" test-results/local/
 
-      - name: Upload the Metro log
+      - name: Upload the test results
         if: failure()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: metro-log
-          path: ${{ runner.temp }}/metro.log
+          name: test-results
+          path: test-results/local/
           retention-days: 7

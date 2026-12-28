@@ -12,7 +12,7 @@ One GitHub Actions workflow, `.github/workflows/ci.yml`, runs every check the pr
 - CI runs on pushes to `main` and by hand, and skips pushes that change only Markdown (user, 2026-12-27).
 - The Maestro job runs on the same triggers as the other jobs (user, 2026-12-27).
 - The two Gradle jobs cache Gradle's downloads, for the same reason the pnpm store is cached; `docs/references/github-actions.md` now covers both (user, 2026-12-27).
-- Maestro writes local runs to `maestro-output/local/`; `pnpm gh:ci-results` downloads the last failed CI run to `maestro-output/ci/`, so an agent can examine it (user, 2026-12-28). The Metro log is an artifact of its own, so the downloaded Maestro output has the same layout as a local run.
+- Maestro writes local runs to `test-results/local/`; `pnpm gh:ci-results` downloads the last failed CI run to `test-results/ci/`, so an agent can examine it (user, 2026-12-28). The Metro log is copied into `test-results/local/` before the upload, so one artifact holds both and the download has the same layout as a local run. It is copied only then because `pnpm test:e2e` clears that folder first.
 
 ## Steps
 
@@ -238,6 +238,7 @@ jobs:
         run: ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=x86_64
 
       - name: Start Metro
+        id: metro
         env:
           EXPO_PACKAGER_PROXY_URL: http://localhost:8081
         run: |
@@ -263,27 +264,25 @@ jobs:
             pnpm android:adb:reverse
             pnpm test:e2e
 
-      - name: Upload the Maestro output
-        if: failure()
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          name: maestro-output
-          path: maestro-output/local/
-          retention-days: 7
+      - name: Add the Metro log to the test results
+        if: failure() && steps.metro.outcome != 'skipped'
+        run: |
+          mkdir -p test-results/local
+          cp "$RUNNER_TEMP/metro.log" test-results/local/
 
-      - name: Upload the Metro log
+      - name: Upload the test results
         if: failure()
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: metro-log
-          path: ${{ runner.temp }}/metro.log
+          name: test-results
+          path: test-results/local/
           retention-days: 7
 ```
 
 ## Acceptance
 
-- [ ] A run on GitHub shows "Lint and typecheck", "Vitest Unit Tests", "Robolectric Unit Tests" and "Maestro E2E Tests" as separate jobs, and the first three pass. (The first three pass on GitHub; open until the first run with the Maestro job.)
+- [x] A run on GitHub shows "Lint and typecheck", "Vitest Unit Tests", "Robolectric Unit Tests" and "Maestro E2E Tests" as separate jobs, and the first three pass. (Seen in the run of `ea0babe`, 2026-12-28.)
 - [ ] A failed Kotlin test job offers the test report for download. (Built in step 2; open until a failed run on GitHub shows it.)
-- [ ] The Maestro job passes with all four flows (`activate`, `chime`, `pause`, `settings`). (Built in step 3; open until a run on GitHub shows it.)
-- [x] A failed Maestro job offers the Maestro output and the Metro log for download. (Both downloaded with `pnpm gh:ci-results` after the run of `486ae33`, 2026-12-28.)
+- [x] The Maestro job passes with all four flows (`activate`, `chime`, `pause`, `settings`). (The run of `ea0babe` passed; the job took 16 min, 2026-12-28.)
+- [ ] A failed Maestro job offers the Maestro output and the Metro log for download, in one artifact. (Worked as two artifacts after the run of `486ae33`, 2026-12-28; open until a failed run shows the single one.)
 - [ ] The workflow starts on the agreed triggers and on nothing else. (A push to `main` and a start by hand both started it; open until a push that changes only Markdown shows no run.)

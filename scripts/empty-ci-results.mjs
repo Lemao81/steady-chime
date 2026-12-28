@@ -1,7 +1,7 @@
 import { mkdirSync, readdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 
-const CI_RESULTS_DIR = 'maestro-output/ci'
+const CI_RESULTS_DIR = 'test-results/ci'
 
 mkdirSync(CI_RESULTS_DIR, { recursive: true })
 

@@ -22,7 +22,7 @@
     "prebuild:clean": "expo prebuild --clean",
     "prepare": "git config core.hooksPath .githooks && git config core.createObject rename",
     "test": "vitest run",
-    "test:e2e": "node -e \"require('fs').rmSync('maestro-output/local',{recursive:true,force:true})\" && maestro test .maestro --debug-output maestro-output/local --flatten-debug-output",
+    "test:e2e": "node -e \"require('fs').rmSync('test-results/local',{recursive:true,force:true})\" && maestro test .maestro --debug-output test-results/local --flatten-debug-output",
     "test:e2e:reset": "adb uninstall dev.mobile.maestro ; adb uninstall dev.mobile.maestro.test ; adb kill-server && adb start-server",
     "typecheck": "tsc --noEmit",
     "es:lint": "eslint .",
@@ -32,10 +32,9 @@
     "bm:fix": "biome check --write",
     "_empty:ci-results": "node scripts/empty-ci-results.mjs",
     "_gh:ci-run-id": "gh run list -w ci.yml -s failure -L 1 --json databaseId -q '.[0].databaseId'",
-    "_gh:ci-log": "gh run view $(pnpm -s _gh:ci-run-id) --log-failed > maestro-output/ci/ci-failed.log",
-    "_gh:ci-metro-log": "gh run download $(pnpm -s _gh:ci-run-id) -n metro-log -D maestro-output/ci",
-    "_gh:ci-maestro-output": "gh run download $(pnpm -s _gh:ci-run-id) -n maestro-output -D maestro-output/ci",
-    "gh:ci-results": "run-s _empty:ci-results _gh:ci-log _gh:ci-metro-log _gh:ci-maestro-output"
+    "_gh:ci-log": "gh run view $(pnpm -s _gh:ci-run-id) --log-failed > test-results/ci/ci-failed.log",
+    "_gh:ci-test-results": "gh run download $(pnpm -s _gh:ci-run-id) -n test-results -D test-results/ci",
+    "gh:ci-results": "run-s _empty:ci-results _gh:ci-log _gh:ci-test-results"
   },
   "devEngines": {
     "runtime": {
