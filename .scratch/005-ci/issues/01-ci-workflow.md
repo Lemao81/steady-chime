@@ -68,11 +68,12 @@ Seen on GitHub:
 - The push of step 1 (`bc41fea`) started the workflow; "Lint and typecheck" (29 s) and "Vitest Unit Tests" (21 s) passed (2026-12-27).
 - The Kotlin job of step 2 (`e8dc524`) passed in both of its runs. The second one restored the Gradle cache in 22 s and took 2 min 42 s in total (2026-12-27).
 - The Maestro job's first run (`486ae33`) built and installed the app and passed `activate` and `chime`. In `settings` the emulator went offline within 1.5 s of the tap on `30 min`, so `pause` failed too (2026-12-28).
+- The second run (`555ece0`), with the new renderer, kept its emulator to the end and passed `activate`, `settings` and `pause`. `chime` failed: the app posted its notification on time, but the notification shade had closed again within a second of the swipe, while one frame of the system UI took 710 ms. The flow's swipe is now slower and repeated until the app is covered (2026-12-28).
 
 Not proven:
 
-- That the old renderer took the emulator offline. The emulator process still answered afterwards, whereas in the reported crashes it died.
-- `settings` after the tap on `30 min`, and `pause`, have not run on this emulator.
+- That the old renderer took the emulator offline. The emulator process still answered afterwards, whereas in the reported crashes it died, and one run without the problem can be luck.
+- That the changed swipe opens the shade reliably.
 
 Limits:
 

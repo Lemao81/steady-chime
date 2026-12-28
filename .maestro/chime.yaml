@@ -3,9 +3,17 @@ appId: com.lemao81.steadychime.dev
 - runFlow: subflows/launch.yaml
 - tapOn:
     id: chime-soon
-- swipe:
-    start: 50%, 0%
-    end: 50%, 80%
+- retry:
+    maxRetries: 2
+    commands:
+      - swipe:
+          start: 50%, 0%
+          end: 50%, 80%
+          duration: 1500
+      - extendedWaitUntil:
+          notVisible:
+            id: chime-soon
+          timeout: 3000
 - extendedWaitUntil:
     visible: SteadyChime · \d{1,2}:\d{2}( AM| PM)?
     timeout: 30000
