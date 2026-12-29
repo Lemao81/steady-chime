@@ -14,4 +14,5 @@
 - Tests run serially on one worker against one database, emptied before each test.
 - Commit file fixtures under `tests/e2e/files/`, apart from the test fixtures, reusing the project's existing sample or seed files where one fits.
 - Keep the trace of every failing test (`trace: 'retain-on-failure'`).
+- Test results live in `test-results/`, one folder per failing test: `local/<test>/` for a local run (`outputDir: 'test-results/local'`), `ci/<test>/` for a downloaded CI run.
 - Report every server error a run prints, a passing run's included: read the result at the end of the output and search the full, unfiltered output for errors.
