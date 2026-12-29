@@ -28,7 +28,12 @@
             "./assets/sounds/triangle_chime.wav",
             "./assets/sounds/jaw_harp.wav",
             "./assets/sounds/harmonic_guitar.wav",
-            "./assets/sounds/boom_piano.wav"
+            "./assets/sounds/boom_piano.wav",
+            "./assets/sounds/glockenspiel.wav",
+            "./assets/sounds/singing_bowl.wav",
+            "./assets/sounds/vibraphone.wav",
+            "./assets/sounds/marimba.wav",
+            "./assets/sounds/tubular_bell.wav"
           ]
         }
       ],

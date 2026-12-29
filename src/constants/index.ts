@@ -22,6 +22,11 @@ export const CHIME_SOUNDS = [
   'jaw-harp',
   'harmonic-guitar',
   'boom-piano',
+  'glockenspiel',
+  'singing-bowl',
+  'vibraphone',
+  'marimba',
+  'tubular-bell',
 ] as const
 
 export const CHIME_SOUND_FILES: Record<ChimeSound, string> = {
@@ -31,6 +36,11 @@ export const CHIME_SOUND_FILES: Record<ChimeSound, string> = {
   'jaw-harp': 'jaw_harp.wav',
   'harmonic-guitar': 'harmonic_guitar.wav',
   'boom-piano': 'boom_piano.wav',
+  glockenspiel: 'glockenspiel.wav',
+  'singing-bowl': 'singing_bowl.wav',
+  vibraphone: 'vibraphone.wav',
+  marimba: 'marimba.wav',
+  'tubular-bell': 'tubular_bell.wav',
 }
 
 export const CHIME_VOLUMES = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100] as const
