@@ -25,8 +25,12 @@ The audio a Chime plays, picked from a small fixed list of short sounds shipped 
 _Avoid_: Ringtone, tone
 
 **Chime Volume**:
-How loud a Chime sounds on Android, set in the app in 10 % steps from 10 % to 100 % of the phone's alarm volume; on iOS a Chime always sounds at the phone's notification volume.
+How loud a Chime sounds on Android, set in the app in 5 % steps from 5 % to 100 % of the Volume Reference; on iOS a Chime always sounds at the phone's notification volume.
 _Avoid_: Loudness, sound level, notification volume
+
+**Volume Reference**:
+The phone volume that the Chime Volume is a share of on Android: the alarm volume or the notification volume.
+_Avoid_: Volume source, base volume, volume stream
 
 **Ringer Mode**:
 The phone's own setting of Ring, Vibrate or Silent, which decides on Android whether a Chime sounds, only vibrates, or stays quiet.
