@@ -9,9 +9,15 @@ appId: com.lemao81.steadychime.dev
     below:
       id: play-chime-sound
 - assertVisible:
-    id: chime-volume-slider
+    text: 70 %
     below:
       id: play-chime-sound
+    rightOf:
+      text: Volume
+- assertVisible:
+    id: chime-volume-slider
+    below:
+      text: 70 %
 - assertVisible:
     text: Chime during other audio
     below:

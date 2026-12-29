@@ -90,11 +90,17 @@ describe('parseSettings', () => {
     })
   })
 
+  test.each([5, 65, 100])('restores a stored Chime Volume of %i', (chimeVolume) => {
+    const raw = JSON.stringify({ ...stored, chimeVolume })
+
+    expect(parseSettings(raw)).toEqual({ ...stored, chimeVolume })
+  })
+
   test.each([
     ['missing', undefined],
-    ['off-step', 65],
+    ['off-step', 67],
     ['below the range', 0],
-    ['above the range', 110],
+    ['above the range', 105],
     ['not a number', '70'],
   ])('falls back to 70 %% for a %s Chime Volume and keeps the other fields', (_, chimeVolume) => {
     const raw = JSON.stringify({ ...stored, chimeVolume })

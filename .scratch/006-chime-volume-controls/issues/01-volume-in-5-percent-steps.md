@@ -22,7 +22,7 @@ On Android, the volume card in Settings has two rows: "Volume" with the current 
 
 ## Acceptance
 
-- [ ] Vitest: a Chime Volume such as 65 is restored; missing, off-step (67), out-of-range (0, 105) and non-numeric values fall back to 70 % with the other fields kept; the fresh-install default is 70 %.
+- [x] Vitest: a Chime Volume such as 65 is restored; missing, off-step (67), out-of-range (0, 105) and non-numeric values fall back to 70 % with the other fields kept; the fresh-install default is 70 %.
 - [ ] Vitest: one step up and down changes the volume by 5 and stops at 5 % and 100 %; a slider position rounds to the nearest step.
 - [ ] Vitest: several quick calls of the debounce helper run only the last one, after 500 ms; calls further apart each run; a waiting call can be cancelled or run immediately; running immediately with nothing waiting does nothing.
 - [x] Robolectric: a second preview stops the first and gives its focus back; a preview doesn't stop a playing Chime.
@@ -31,7 +31,7 @@ On Android, the volume card in Settings has two rows: "Volume" with the current 
 - [ ] The Maestro Chime flow still passes.
 - [ ] The spoken names of − and + are translated in every catalog language.
 - [ ] iOS shows none of the new controls, and its code paths for Chimes and previews are unchanged.
-- [ ] `README.md` states the range from 5 %.
+- [x] `README.md` states the range from 5 %.
 - [ ] Manual checklist on a real Android phone:
     - [ ] The buttons and slider use the card's inner width; − is greyed out at 5 % and + at 100 %.
     - [ ] Dragging changes the percentage live and makes no sound; releasing plays the Chime Sound once at the new volume.
