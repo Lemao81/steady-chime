@@ -21,6 +21,7 @@
       [
         "expo-notifications",
         {
+          "icon": "./assets/notification-icon.png",
           "sounds": [
             "./assets/sounds/soft_bell.wav",
             "./assets/sounds/boxing_bell.wav",

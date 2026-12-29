@@ -6,8 +6,10 @@ import android.app.NotificationManager
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.IBinder
 import android.util.Log
+import expo.modules.notifications.notifications.presentation.builders.ExpoNotificationBuilder
 
 class ChimePlaybackService : Service() {
   override fun onBind(intent: Intent?): IBinder? = null
@@ -26,7 +28,7 @@ class ChimePlaybackService : Service() {
 
   private fun enterForeground(notificationText: String?) {
     val notification = Notification.Builder(this, CHANNEL_ID)
-      .setSmallIcon(applicationInfo.icon)
+      .setSmallIcon(smallIcon())
       .setContentTitle(notificationText)
       .build()
 
@@ -35,6 +37,13 @@ class ChimePlaybackService : Service() {
     } catch (e: Exception) {
       Log.w(TAG, "Android refused the foreground, other audio is not lowered", e)
     }
+  }
+
+  private fun smallIcon(): Int {
+    val metaData = packageManager.getApplicationInfo(packageName, PackageManager.GET_META_DATA).metaData
+    val notificationIcon = metaData?.getInt(ExpoNotificationBuilder.META_DATA_DEFAULT_ICON_KEY) ?: 0
+
+    return if (notificationIcon != 0) notificationIcon else applicationInfo.icon
   }
 
   companion object {
