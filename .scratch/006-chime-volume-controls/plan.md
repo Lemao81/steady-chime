@@ -8,8 +8,9 @@ When the last step of an issue is ticked, set the issue's `Status:` to `resolved
 ## [01 Chime Volume in 5 % steps with step buttons](issues/01-volume-in-5-percent-steps.md)
 
 - [x] 1.1 🔧 New preview stops the previous one
-- [ ] 1.2 5 % steps and shown percentage
-- [ ] 1.3 − and + buttons
+- [ ] 1.2 🔧 Each sound keeps its own audio focus
+- [ ] 1.3 5 % steps and shown percentage
+- [ ] 1.4 − and + buttons
 
 ## [02 Volume Reference: alarm or notification volume](issues/02-volume-reference.md)
 
