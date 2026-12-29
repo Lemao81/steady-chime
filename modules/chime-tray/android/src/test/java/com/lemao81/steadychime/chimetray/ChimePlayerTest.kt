@@ -86,6 +86,16 @@ class ChimePlayerTest {
     assertNull(audioManager.lastAbandonedAudioFocusRequest)
   }
 
+  @Test
+  fun `a preview and a playing Chime have different focus listeners`() {
+    ChimePlayer.play(application, SOUND_FILE, VOLUME)
+    val chimeListener = audioManager.lastAudioFocusRequest.listener
+
+    preview()
+
+    assertNotSame(chimeListener, audioManager.lastAudioFocusRequest.listener)
+  }
+
   private fun preview() {
     ChimePlayer.preview(application, SOUND_FILE, VOLUME)
   }

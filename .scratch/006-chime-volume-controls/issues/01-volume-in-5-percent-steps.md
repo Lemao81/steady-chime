@@ -26,7 +26,7 @@ On Android, the volume card in Settings has two rows: "Volume" with the current 
 - [ ] Vitest: one step up and down changes the volume by 5 and stops at 5 % and 100 %; a slider position rounds to the nearest step.
 - [ ] Vitest: several quick calls of the debounce helper run only the last one, after 500 ms; calls further apart each run; a waiting call can be cancelled or run immediately; running immediately with nothing waiting does nothing.
 - [x] Robolectric: a second preview stops the first and gives its focus back; a preview doesn't stop a playing Chime.
-- [ ] Robolectric: the focus requests of two sounds playing at the same time have different listeners, so giving one back keeps the other.
+- [x] Robolectric: the focus requests of two sounds playing at the same time have different listeners, so giving one back keeps the other.
 - [ ] The Maestro settings flow shows the percentage beside "Volume" and above the slider, and − and + change it by 5.
 - [ ] The Maestro Chime flow still passes.
 - [ ] The spoken names of − and + are translated in every catalog language.
