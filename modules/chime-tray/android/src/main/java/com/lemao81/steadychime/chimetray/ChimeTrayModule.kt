@@ -10,7 +10,7 @@ class ChimeTrayModule : Module() {
     Name("ChimeTray")
 
     AsyncFunction("playChimeSound") { soundFile: String, volume: Int ->
-      ChimePlayer.play(context, soundFile, volume)
+      ChimePlayer.preview(context, soundFile, volume)
     }
   }
 

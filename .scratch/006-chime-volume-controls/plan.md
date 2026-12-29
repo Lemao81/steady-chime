@@ -7,7 +7,7 @@ When the last step of an issue is ticked, set the issue's `Status:` to `resolved
 
 ## [01 Chime Volume in 5 % steps with step buttons](issues/01-volume-in-5-percent-steps.md)
 
-- [ ] 1.1 🔧 New preview stops the previous one
+- [x] 1.1 🔧 New preview stops the previous one
 - [ ] 1.2 5 % steps and shown percentage
 - [ ] 1.3 − and + buttons
 

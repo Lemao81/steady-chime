@@ -8,9 +8,16 @@ import java.util.concurrent.ConcurrentHashMap
 
 object ChimePlayer {
   private val playing: MutableSet<MediaPlayer> = ConcurrentHashMap.newKeySet()
+  private var stopPreview: () -> Unit = {}
 
   val playingCount: Int
     get() = playing.size
+
+  @Synchronized
+  fun preview(context: Context, soundFile: String, volume: Int) {
+    stopPreview()
+    stopPreview = play(context, soundFile, volume)
+  }
 
   fun play(
     context: Context,
@@ -18,7 +25,7 @@ object ChimePlayer {
     volume: Int,
     focus: ChimeFocus? = ChimeFocus.request(context),
     onEnd: () -> Unit = {},
-  ) {
+  ): () -> Unit {
     val share = volume.coerceIn(0, 100) / 100f
     val player = MediaPlayer()
     playing.add(player)
@@ -45,6 +52,8 @@ object ChimePlayer {
     } catch (e: Exception) {
       end()
     }
+
+    return ::end
   }
 
   private fun soundUri(context: Context, soundFile: String): Uri? {
