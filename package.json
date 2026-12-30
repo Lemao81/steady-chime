@@ -65,7 +65,7 @@
     "react": "19.2.3",
     "react-native": "0.86.3",
     "react-native-safe-area-context": "5.7.0",
-    "react-native-screens": "4.26.0"
+    "react-native-screens": "4.28.0"
   },
   "devDependencies": {
     "@biomejs/biome": "2.5.14",
@@ -86,6 +86,11 @@
           "expo-notifications"
         ]
       }
+    },
+    "install": {
+      "exclude": [
+        "react-native-screens"
+      ]
     }
   },
   "private": true
