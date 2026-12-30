@@ -1,13 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { DEFAULT_SETTINGS } from '@/constants'
 import { parseSettings } from '@/domain/settings'
-import type { Settings } from '@/types'
+import type { Settings, UpdateSettingsOptions } from '@/types'
 
 const SETTINGS_KEY = 'settings'
 
 const listeners = new Set<() => void>()
 
 let current: Settings | null = null
+let chimeSyncDebounced = false
 let loading: Promise<void> | null = null
 
 function notify(): void {
@@ -18,6 +19,10 @@ function notify(): void {
 
 export function getSettings(): Settings | null {
   return current
+}
+
+export function isChimeSyncDebounced(): boolean {
+  return chimeSyncDebounced
 }
 
 export function subscribeToSettings(listener: () => void): () => void {
@@ -39,8 +44,12 @@ export function loadSettings(): Promise<void> {
   return loading
 }
 
-export async function updateSettings(changes: Partial<Settings>): Promise<void> {
+export async function updateSettings(
+  changes: Partial<Settings>,
+  { debounceChimeSync = false }: UpdateSettingsOptions = {},
+): Promise<void> {
   await loadSettings()
+  chimeSyncDebounced = debounceChimeSync
   current = {
     ...DEFAULT_SETTINGS,
     ...current,

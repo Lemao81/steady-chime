@@ -47,6 +47,8 @@ export const CHIME_VOLUMES = [
   5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100,
 ] as const
 
+export const CHIME_VOLUME_STEP_DELAY_MS = 500
+
 export const CHIME_VIBRATION_PATTERN = [0, 250, 250, 250]
 
 export const CHIME_TIMEOUT_MS = 1

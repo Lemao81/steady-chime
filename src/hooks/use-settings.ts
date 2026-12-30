@@ -1,10 +1,10 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { getSettings, loadSettings, subscribeToSettings, updateSettings } from '@/storage/settings'
-import type { Settings } from '@/types'
+import type { Settings, UpdateSettingsOptions } from '@/types'
 
 type SettingsHook = {
   settings: Settings | null
-  updateSettings: (changes: Partial<Settings>) => Promise<void>
+  updateSettings: (changes: Partial<Settings>, options?: UpdateSettingsOptions) => Promise<void>
 }
 
 export function useSettings(): SettingsHook {

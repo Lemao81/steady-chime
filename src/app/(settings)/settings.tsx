@@ -1,11 +1,17 @@
 import { Button, FieldGroup, Host, Icon, Row, Switch, Text } from '@expo/ui'
 import { weight } from '@expo/ui/jetpack-compose/modifiers'
-import { type JSX, useState } from 'react'
-import { Platform } from 'react-native'
+import { type JSX, useEffect, useState } from 'react'
+import { AppState, Platform } from 'react-native'
 import { SettingPicker } from '@/components/SettingPicker'
 import { SettingRow } from '@/components/SettingRow'
 import { VolumeSlider } from '@/components/VolumeSlider'
-import { ACTIVE_WINDOW_TIMES, CHIME_SOUNDS, INTERVALS, MAX_CHIME_SLOTS } from '@/constants'
+import {
+  ACTIVE_WINDOW_TIMES,
+  CHIME_SOUNDS,
+  CHIME_VOLUME_STEP_DELAY_MS,
+  INTERVALS,
+  MAX_CHIME_SLOTS,
+} from '@/constants'
 import { exceedsChimeSlotLimit } from '@/domain/chime-schedule'
 import { useChimeSoundPreview } from '@/hooks/use-chime-sound-preview'
 import { useSettings } from '@/hooks/use-settings'
@@ -13,11 +19,14 @@ import { useStrings } from '@/hooks/use-strings'
 import { useTimeFormat } from '@/hooks/use-time-format'
 import { formatInterval } from '@/localization/formatters'
 import type { ActiveWindow, ChimeSound, ChimeVolume, Interval } from '@/types'
+import { createDebounce } from '@/utils/debounce'
 
 const PLAY_ICON = Icon.select({
   ios: 'play.fill',
   android: import('@expo/material-symbols/play_arrow.xml'),
 })
+
+const waitingPreview = createDebounce(CHIME_VOLUME_STEP_DELAY_MS)
 
 export default function SettingsScreen(): JSX.Element | null {
   const { settings, updateSettings } = useSettings()
@@ -25,6 +34,16 @@ export default function SettingsScreen(): JSX.Element | null {
   const formatTime = useTimeFormat()
   const previewChimeSound = useChimeSoundPreview()
   const [limitExceeded, setLimitExceeded] = useState(false)
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') {
+        waitingPreview.cancel()
+      }
+    })
+
+    return () => subscription.remove()
+  }, [])
 
   if (settings === null) {
     return null
@@ -42,14 +61,24 @@ export default function SettingsScreen(): JSX.Element | null {
     }
   }
 
+  function previewImmediately(sound: ChimeSound, volume: ChimeVolume): void {
+    waitingPreview.cancel()
+    previewChimeSound(sound, volume)
+  }
+
   function changeChimeSound(sound: ChimeSound, volume: ChimeVolume): void {
     void updateSettings({ chimeSound: sound })
-    previewChimeSound(sound, volume)
+    previewImmediately(sound, volume)
   }
 
   function changeChimeVolume(sound: ChimeSound, volume: ChimeVolume): void {
     void updateSettings({ chimeVolume: volume })
-    previewChimeSound(sound, volume)
+    previewImmediately(sound, volume)
+  }
+
+  function changeChimeVolumeByStep(sound: ChimeSound, volume: ChimeVolume): void {
+    void updateSettings({ chimeVolume: volume }, { debounceChimeSync: true })
+    waitingPreview.run(() => previewChimeSound(sound, volume))
   }
 
   const intervalOptions = INTERVALS.map((minutes) => ({
@@ -106,15 +135,18 @@ export default function SettingsScreen(): JSX.Element | null {
             <Button
               testID="play-chime-sound"
               variant="text"
-              onPress={() => previewChimeSound(chimeSound, chimeVolume)}
+              onPress={() => previewImmediately(chimeSound, chimeVolume)}
             >
               <Icon name={PLAY_ICON} accessibilityLabel={strings.settings.playChimeSound} />
             </Button>
           </SettingRow>
           <VolumeSlider
             label={strings.settings.chimeVolume}
+            decreaseLabel={strings.settings.decreaseChimeVolume}
+            increaseLabel={strings.settings.increaseChimeVolume}
             value={chimeVolume}
             onRelease={(volume) => changeChimeVolume(chimeSound, volume)}
+            onStep={(volume) => changeChimeVolumeByStep(chimeSound, volume)}
           />
           {Platform.OS === 'android' && (
             <Switch

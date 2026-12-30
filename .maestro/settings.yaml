@@ -18,6 +18,16 @@ appId: com.lemao81.steadychime.dev
     id: chime-volume-slider
     below:
       text: 70 %
+    rightOf:
+      id: decrease-chime-volume
+    leftOf:
+      id: increase-chime-volume
+- tapOn:
+    id: decrease-chime-volume
+- assertVisible: 65 %
+- tapOn:
+    id: increase-chime-volume
+- assertVisible: 70 %
 - assertVisible:
     text: Chime during other audio
     below:

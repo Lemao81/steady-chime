@@ -79,7 +79,7 @@ iOS is unchanged.
     - One tap on − or + is one step. Holding a button does not repeat.
     - The Volume Reference card has the heading "Volume relative to" above two radio rows.
 - **When a preview plays**:
-    - − and +: 500 ms after the last tap.
+    - − and +: 500 ms after the last tap; not at all if the app leaves the foreground before that.
     - Releasing the slider, choosing a Volume Reference, picking a Chime Sound and ▶: immediately. They replace a preview that is still waiting.
     - Dragging: never.
 - **Saving and rescheduling**: every tap and every slider release saves the Chime Volume immediately. Rescheduling the Chimes after − or + taps waits for the same 500 ms, because each reschedule replaces up to 60 Chimes. If the app leaves the foreground during the wait, the Chimes are rescheduled immediately. Any other settings change reschedules immediately, as before, and includes the latest Chime Volume.

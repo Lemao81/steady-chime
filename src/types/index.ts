@@ -26,6 +26,8 @@ export type ChimeSound = (typeof CHIME_SOUNDS)[number]
 
 export type ChimeVolume = (typeof CHIME_VOLUMES)[number]
 
+export type ChimeVolumeStep = -1 | 1
+
 export type NotificationPermission = 'granted' | 'denied' | 'undetermined'
 
 export type ChimePermissions = {
@@ -46,6 +48,10 @@ export type Settings = {
   activityState: ActivityState
 }
 
+export type UpdateSettingsOptions = {
+  debounceChimeSync?: boolean
+}
+
 export type PickerOption<T extends string | number> = {
   label: string
   value: T
@@ -59,8 +65,11 @@ export type SettingPickerProps<T extends string | number> = {
 
 export type VolumeSliderProps = {
   label: string
+  decreaseLabel: string
+  increaseLabel: string
   value: ChimeVolume
   onRelease: (volume: ChimeVolume) => void
+  onStep: (volume: ChimeVolume) => void
 }
 
 export type ChimeSoundPreview = (sound: ChimeSound, volume: ChimeVolume) => void
@@ -87,6 +96,8 @@ export type Strings = {
     chimeSound: string
     playChimeSound: string
     chimeVolume: string
+    decreaseChimeVolume: string
+    increaseChimeVolume: string
     chimeDuringOtherAudio: string
     vibrateWithSound: string
     vibrateInVibrateMode: string
