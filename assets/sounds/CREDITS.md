@@ -12,7 +12,7 @@ The Chime Sounds in the first table are from [Freesound](https://freesound.org) 
 | `harmonic_guitar.wav` | `harmonic-guitar` | Harmonic Guitar | Gitarre Harmonisch | BStateham | https://freesound.org/s/141524 | CC0 |
 | `boom_piano.wav` | `boom-piano` | Boom Piano | Boom Piano | johnnypanic | https://freesound.org/s/789143 | CC0 |
 
-These Chime Sounds were generated for SteadyChime by `scripts/generate-chime-sounds.mjs` and contain no recordings, so they have no outside source to credit:
+These Chime Sounds were generated for SteadyChime by `appendix/generate-chime-sounds.mjs` and contain no recordings, so they have no outside source to credit:
 
 | File | Sound ID | English | German |
 | --- | --- | --- | --- |
