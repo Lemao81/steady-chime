@@ -1,5 +1,6 @@
 package com.lemao81.steadychime.chimetray
 
+import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import org.junit.After
@@ -58,7 +59,7 @@ class ChimePlayerTest {
 
   @Test
   fun `a preview does not stop a playing Chime`() {
-    ChimePlayer.play(application, SOUND_FILE, VOLUME)
+    ChimePlayer.play(application, SOUND_FILE, VOLUME, VolumeReference.ALARM)
 
     preview()
     preview()
@@ -88,7 +89,7 @@ class ChimePlayerTest {
 
   @Test
   fun `a preview and a playing Chime have different focus listeners`() {
-    ChimePlayer.play(application, SOUND_FILE, VOLUME)
+    ChimePlayer.play(application, SOUND_FILE, VOLUME, VolumeReference.ALARM)
     val chimeListener = audioManager.lastAudioFocusRequest.listener
 
     preview()
@@ -96,8 +97,30 @@ class ChimePlayerTest {
     assertNotSame(chimeListener, audioManager.lastAudioFocusRequest.listener)
   }
 
-  private fun preview() {
-    ChimePlayer.preview(application, SOUND_FILE, VOLUME)
+  @Test
+  fun `a preview at the alarm volume plays and requests the focus as an alarm sound`() {
+    preview(VolumeReference.ALARM)
+
+    assertPreviewed(AudioAttributes.USAGE_ALARM)
+  }
+
+  @Test
+  fun `a preview at the notification volume plays and requests the focus as a notification sound`() {
+    preview(VolumeReference.NOTIFICATION)
+
+    assertPreviewed(AudioAttributes.USAGE_NOTIFICATION)
+  }
+
+  private fun preview(volumeReference: VolumeReference = VolumeReference.ALARM) {
+    ChimePlayer.preview(application, SOUND_FILE, VOLUME, volumeReference)
+  }
+
+  private fun assertPreviewed(usage: Int) {
+    val player = players.single()
+
+    assertEquals("usage of the playback", usage, player.audioAttributes.usage)
+    assertEquals("usage of the focus", usage, requestedFocus().audioAttributes.usage)
+    assertEquals("volume", VOLUME / 100f, player.leftVolume)
   }
 
   private fun requestedFocus(): AudioFocusRequest = audioManager.lastAudioFocusRequest.audioFocusRequest

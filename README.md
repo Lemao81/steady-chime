@@ -7,7 +7,7 @@ A phone app that sounds a Chime at a fixed Interval, so people at home are remin
 - **Interval**: a Chime every 15, 20 or 30 minutes, or every 1, 2, 3 or 4 hours.
 - **Active Window**: Chimes sound only between a daily start and end time, which may cross midnight.
 - **Chime Sound**: six short sounds to choose from, with a preview in Settings.
-- **Chime Volume** (Android): 5 % to 100 % of the phone's alarm volume.
+- **Chime Volume** (Android): 5 % to 100 % of the phone's alarm or notification volume.
 - **Vibrate with sound** (Android): adds vibration to the Chime Sound.
 - **Active / Paused**: Home starts or stops all Chimes at once and shows the Next Chime.
 

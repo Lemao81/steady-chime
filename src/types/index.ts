@@ -83,7 +83,11 @@ export type VolumeReferenceChoiceProps = {
   onValueChange: (value: VolumeReference) => void
 }
 
-export type ChimeSoundPreview = (sound: ChimeSound, volume: ChimeVolume) => void
+export type ChimeSoundPreview = (
+  sound: ChimeSound,
+  volume: ChimeVolume,
+  volumeReference: VolumeReference,
+) => void
 
 export type Language = (typeof LANGUAGES)[number]
 

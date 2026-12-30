@@ -9,8 +9,8 @@ class ChimeTrayModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ChimeTray")
 
-    AsyncFunction("playChimeSound") { soundFile: String, volume: Int ->
-      ChimePlayer.preview(context, soundFile, volume)
+    AsyncFunction("playChimeSound") { soundFile: String, volume: Int, volumeReference: String ->
+      ChimePlayer.preview(context, soundFile, volume, VolumeReference.from(volumeReference))
     }
   }
 

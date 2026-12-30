@@ -7,31 +7,35 @@ import expo.modules.notifications.notifications.SoundResolver
 import java.util.concurrent.ConcurrentHashMap
 
 object ChimePlayer {
-  private val playing: MutableSet<MediaPlayer> = ConcurrentHashMap.newKeySet()
+  private val playing = ConcurrentHashMap<MediaPlayer, VolumeReference>()
   private var stopPreview: () -> Unit = {}
 
   val playingCount: Int
     get() = playing.size
 
+  val playingAlarmSoundCount: Int
+    get() = playing.values.count { it == VolumeReference.ALARM }
+
   @Synchronized
-  fun preview(context: Context, soundFile: String, volume: Int) {
+  fun preview(context: Context, soundFile: String, volume: Int, volumeReference: VolumeReference) {
     stopPreview()
-    stopPreview = play(context, soundFile, volume)
+    stopPreview = play(context, soundFile, volume, volumeReference)
   }
 
   fun play(
     context: Context,
     soundFile: String,
     volume: Int,
-    focus: ChimeFocus? = ChimeFocus.request(context),
+    volumeReference: VolumeReference,
+    focus: ChimeFocus? = ChimeFocus.request(context, volumeReference),
     onEnd: () -> Unit = {},
   ): () -> Unit {
     val share = volume.coerceIn(0, 100) / 100f
     val player = MediaPlayer()
-    playing.add(player)
+    playing[player] = volumeReference
 
     fun end() {
-      if (playing.remove(player)) {
+      if (playing.remove(player) != null) {
         player.release()
         focus?.abandon()
         onEnd()
@@ -39,7 +43,7 @@ object ChimePlayer {
     }
 
     try {
-      player.setAudioAttributes(ChimeFocus.alarmAttributes)
+      player.setAudioAttributes(volumeReference.audioAttributes)
       player.setDataSource(context, requireNotNull(soundUri(context, soundFile)))
       player.setVolume(share, share)
       player.setOnCompletionListener { end() }

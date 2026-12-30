@@ -21,6 +21,7 @@ class ChimePlaybackService : Service() {
       this,
       intent?.getStringExtra(SOUND_FILE_EXTRA).orEmpty(),
       intent?.getIntExtra(VOLUME_EXTRA, 0) ?: 0,
+      VolumeReference.from(intent?.getStringExtra(VOLUME_REFERENCE_EXTRA)),
     ) { stopSelf(startId) }
 
     return START_NOT_STICKY
@@ -52,9 +53,16 @@ class ChimePlaybackService : Service() {
     private const val NOTIFICATION_ID = 1
     private const val SOUND_FILE_EXTRA = "soundFile"
     private const val VOLUME_EXTRA = "volume"
+    private const val VOLUME_REFERENCE_EXTRA = "volumeReference"
     private const val NOTIFICATION_TEXT_EXTRA = "notificationText"
 
-    fun start(context: Context, soundFile: String, volume: Int, notificationText: String): Boolean =
+    fun start(
+      context: Context,
+      soundFile: String,
+      volume: Int,
+      volumeReference: VolumeReference,
+      notificationText: String,
+    ): Boolean =
       try {
         context.getSystemService(NotificationManager::class.java).createNotificationChannel(
           NotificationChannel(CHANNEL_ID, notificationText, NotificationManager.IMPORTANCE_LOW),
@@ -63,6 +71,7 @@ class ChimePlaybackService : Service() {
           Intent(context, ChimePlaybackService::class.java)
             .putExtra(SOUND_FILE_EXTRA, soundFile)
             .putExtra(VOLUME_EXTRA, volume)
+            .putExtra(VOLUME_REFERENCE_EXTRA, volumeReference.value)
             .putExtra(NOTIFICATION_TEXT_EXTRA, notificationText),
         )
         service != null

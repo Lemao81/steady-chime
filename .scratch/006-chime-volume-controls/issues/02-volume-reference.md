@@ -22,19 +22,19 @@ On Android, a "Volume relative to" card directly below the volume card lets the 
 ## Acceptance
 
 - [x] Vitest: a stored Volume Reference is restored; a missing or invalid one falls back to `alarm` with the other fields kept; the fresh-install default is `alarm`.
-- [ ] Robolectric: a Chime plays with the usage of its Volume Reference, at its Chime Volume, and requests the focus with the same usage; without a Volume Reference it plays as an alarm sound; previews and the playback service follow the given Volume Reference.
-- [ ] Robolectric: with "Chime during other audio" off, another app's alarm leads to a skip while a Chime Sound plays as a notification sound.
+- [x] Robolectric: a Chime plays with the usage of its Volume Reference, at its Chime Volume, and requests the focus with the same usage; without a Volume Reference it plays as an alarm sound; previews and the playback service follow the given Volume Reference.
+- [x] Robolectric: with "Chime during other audio" off, another app's alarm leads to a skip while a Chime Sound plays as a notification sound.
 - [ ] Robolectric: with `notification`, notification volume 0 and Do Not Disturb each lead to no playback, no focus request and no service, for Chimes and previews.
 - [ ] Robolectric: with `alarm`, a Chime allowed through Do Not Disturb and a preview in silent mode still play.
 - [ ] The Maestro settings flow shows both options between the slider and "Chime during other audio", and the other option can be selected.
 - [ ] The Maestro Chime flow still passes.
 - [ ] The heading and both options are translated in every catalog language, and a screen reader reads each radio button with its label.
 - [ ] iOS shows none of the new controls, and its code paths for Chimes and previews are unchanged.
-- [ ] `README.md` names the alarm and the notification volume.
+- [x] `README.md` names the alarm and the notification volume.
 - [ ] Manual checklist on a real Android phone:
     - [x] Switching the option keeps the percentage and plays the Chime Sound once.
-    - [ ] "Alarm volume": loudness follows the alarm slider and not the notification slider.
-    - [ ] "Notification volume": loudness follows the notification slider and not the alarm slider, also when the alarm volume is lower.
+    - [x] "Alarm volume": loudness follows the alarm slider and not the notification slider.
+    - [x] "Notification volume": loudness follows the notification slider and not the alarm slider, also when the alarm volume is lower.
     - [ ] Changing the phone's slider while the app is closed applies to the next Chime.
     - [ ] "Notification volume" at 0 in Ring mode, in silent mode and in vibrate mode: no sound from Chimes or previews, playing music isn't lowered, and vibration follows its two settings as before.
     - [ ] During a call: no sound with either option.

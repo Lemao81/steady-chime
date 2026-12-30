@@ -16,6 +16,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -29,10 +30,12 @@ import java.util.concurrent.TimeUnit
 class ChimePresentationDelegateTest {
   private val application = RuntimeEnvironment.getApplication()
   private val audioManager = shadowOf(application.getSystemService(AudioManager::class.java))
+  private val players = mutableListOf<ShadowMediaPlayer>()
 
   @Before
   fun provideSound() {
     ShadowMediaPlayer.setMediaInfoProvider { ShadowMediaPlayer.MediaInfo(CHIME_DURATION_MS, 0) }
+    ShadowMediaPlayer.setCreateListener { _, player -> players.add(player) }
   }
 
   @After
@@ -105,13 +108,70 @@ class ChimePresentationDelegateTest {
     assertPlayed(directly = 1, byService = 0)
   }
 
+  @Test
+  fun `plays at the alarm volume as an alarm sound`() {
+    presentChime(volumeReference = "alarm")
+
+    assertPlayedAs(AudioAttributes.USAGE_ALARM)
+  }
+
+  @Test
+  fun `plays at the notification volume as a notification sound`() {
+    presentChime(volumeReference = "notification")
+
+    assertPlayedAs(AudioAttributes.USAGE_NOTIFICATION)
+  }
+
+  @Test
+  fun `plays as an alarm sound without a Volume Reference`() {
+    presentChime(volumeReference = null)
+
+    assertPlayedAs(AudioAttributes.USAGE_ALARM)
+  }
+
+  @Test
+  fun `the service plays at the Volume Reference of the Chime`() {
+    refuseFocus()
+    playOtherAudio()
+
+    presentChime(volumeReference = "notification")
+
+    val intent = shadowOf(application).nextStartedService
+    Robolectric.buildService(ChimePlaybackService::class.java, intent).create().startCommand(0, 1)
+    assertPlayedAs(AudioAttributes.USAGE_NOTIFICATION)
+  }
+
+  @Test
+  fun `skips the Chime during another app's alarm while a Chime Sound plays as a notification sound`() {
+    ChimePlayer.play(application, SOUND_FILE, VOLUME, VolumeReference.NOTIFICATION)
+    playAudio(AudioAttributes.USAGE_NOTIFICATION, AudioAttributes.USAGE_ALARM)
+
+    presentChime(chimeDuringOtherAudio = false)
+
+    assertPlayed(directly = 1, byService = 0)
+  }
+
+  @Test
+  fun `does not skip the Chime while only a Chime Sound plays as an alarm sound`() {
+    ChimePlayer.play(application, SOUND_FILE, VOLUME, VolumeReference.ALARM)
+    playAudio(AudioAttributes.USAGE_ALARM)
+
+    presentChime(chimeDuringOtherAudio = false)
+
+    assertPlayed(directly = 2, byService = 0)
+  }
+
   private fun refuseFocus() {
     audioManager.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
   }
 
   private fun playOtherAudio() {
+    playAudio(AudioAttributes.USAGE_MEDIA)
+  }
+
+  private fun playAudio(vararg usages: Int) {
     audioManager.setActivePlaybackConfigurationsFor(
-      listOf(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).build()),
+      usages.map { AudioAttributes.Builder().setUsage(it).build() },
     )
   }
 
@@ -120,10 +180,15 @@ class ChimePresentationDelegateTest {
       override fun startForegroundService(service: Intent): ComponentName? = start()
     }
 
-  private fun presentChime(context: Context = application, chimeDuringOtherAudio: Boolean = true) {
+  private fun presentChime(
+    context: Context = application,
+    chimeDuringOtherAudio: Boolean = true,
+    volumeReference: String? = "alarm",
+  ) {
     val data = JSONObject()
-      .put("chimeSoundFile", "chime.wav")
-      .put("chimeVolume", 50)
+      .put("chimeSoundFile", SOUND_FILE)
+      .put("chimeVolume", VOLUME)
+      .put("volumeReference", volumeReference)
       .put("chimeDuringOtherAudio", chimeDuringOtherAudio)
       .put("playingChimeText", "Playing Chime")
     val content = NotificationContent.Builder().setTitle("Chime").setBody(data).build()
@@ -140,7 +205,18 @@ class ChimePresentationDelegateTest {
     assertEquals("played by the service", byService, startedServices)
   }
 
+  private fun assertPlayedAs(usage: Int) {
+    val player = players.single()
+    val requestedFocus = audioManager.lastAudioFocusRequest.audioFocusRequest
+
+    assertEquals("usage of the playback", usage, player.audioAttributes.usage)
+    assertEquals("usage of the focus", usage, requestedFocus.audioAttributes.usage)
+    assertEquals("volume", VOLUME / 100f, player.leftVolume)
+  }
+
   private companion object {
     const val CHIME_DURATION_MS = 1000
+    const val SOUND_FILE = "chime.wav"
+    const val VOLUME = 50
   }
 }

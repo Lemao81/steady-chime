@@ -51,7 +51,7 @@ export default function SettingsScreen(): JSX.Element | null {
     return null
   }
 
-  const { interval, activeWindow, chimeSound, chimeVolume } = settings
+  const { interval, activeWindow, chimeSound, chimeVolume, volumeReference } = settings
 
   function changeSchedule(nextInterval: Interval, nextActiveWindow: ActiveWindow): void {
     const exceeds = exceedsChimeSlotLimit(nextActiveWindow, nextInterval)
@@ -63,33 +63,37 @@ export default function SettingsScreen(): JSX.Element | null {
     }
   }
 
-  function previewImmediately(sound: ChimeSound, volume: ChimeVolume): void {
+  function previewImmediately(
+    sound: ChimeSound,
+    volume: ChimeVolume,
+    reference: VolumeReference,
+  ): void {
     waitingPreview.cancel()
-    previewChimeSound(sound, volume)
+    previewChimeSound(sound, volume, reference)
   }
 
   function changeChimeSound(sound: ChimeSound, volume: ChimeVolume): void {
     void updateSettings({ chimeSound: sound })
-    previewImmediately(sound, volume)
+    previewImmediately(sound, volume, volumeReference)
   }
 
   function changeChimeVolume(sound: ChimeSound, volume: ChimeVolume): void {
     void updateSettings({ chimeVolume: volume })
-    previewImmediately(sound, volume)
+    previewImmediately(sound, volume, volumeReference)
   }
 
   function changeChimeVolumeByStep(sound: ChimeSound, volume: ChimeVolume): void {
     void updateSettings({ chimeVolume: volume }, { debounceChimeSync: true })
-    waitingPreview.run(() => previewChimeSound(sound, volume))
+    waitingPreview.run(() => previewChimeSound(sound, volume, volumeReference))
   }
 
   function changeVolumeReference(
     sound: ChimeSound,
     volume: ChimeVolume,
-    volumeReference: VolumeReference,
+    reference: VolumeReference,
   ): void {
-    void updateSettings({ volumeReference })
-    previewImmediately(sound, volume)
+    void updateSettings({ volumeReference: reference })
+    previewImmediately(sound, volume, reference)
   }
 
   const intervalOptions = INTERVALS.map((minutes) => ({
@@ -151,7 +155,7 @@ export default function SettingsScreen(): JSX.Element | null {
             <Button
               testID="play-chime-sound"
               variant="text"
-              onPress={() => previewImmediately(chimeSound, chimeVolume)}
+              onPress={() => previewImmediately(chimeSound, chimeVolume, volumeReference)}
             >
               <Icon name={PLAY_ICON} accessibilityLabel={strings.settings.playChimeSound} />
             </Button>
@@ -167,7 +171,7 @@ export default function SettingsScreen(): JSX.Element | null {
           <VolumeReferenceChoice
             label={strings.settings.volumeReference}
             options={volumeReferenceOptions}
-            selectedValue={settings.volumeReference}
+            selectedValue={volumeReference}
             onValueChange={(reference) => changeVolumeReference(chimeSound, chimeVolume, reference)}
           />
           {Platform.OS === 'android' && (

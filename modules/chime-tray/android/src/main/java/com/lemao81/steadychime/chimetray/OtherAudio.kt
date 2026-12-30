@@ -23,6 +23,6 @@ object OtherAudio {
     val usages = audioManager.activePlaybackConfigurations.map { it.audioAttributes.usage }
     val alarms = usages.count { it == AudioAttributes.USAGE_ALARM }
 
-    return alarms > ChimePlayer.playingCount || usages.any(countedUsages::contains)
+    return alarms > ChimePlayer.playingAlarmSoundCount || usages.any(countedUsages::contains)
   }
 }
