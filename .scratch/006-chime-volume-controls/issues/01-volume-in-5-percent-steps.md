@@ -27,8 +27,8 @@ On Android, the volume card in Settings has two rows: "Volume" with the current 
 - [x] Vitest: several quick calls of the debounce helper run only the last one, after 500 ms; calls further apart each run; a waiting call can be cancelled or run immediately; running immediately with nothing waiting does nothing.
 - [x] Robolectric: a second preview stops the first and gives its focus back; a preview doesn't stop a playing Chime.
 - [x] Robolectric: the focus requests of two sounds playing at the same time have different listeners, so giving one back keeps the other.
-- [ ] The Maestro settings flow shows the percentage beside "Volume" and above the slider, and − and + change it by 5.
-- [ ] The Maestro Chime flow still passes.
+- [x] The Maestro settings flow shows the percentage beside "Volume" and above the slider, and − and + change it by 5.
+- [x] The Maestro Chime flow still passes.
 - [x] The spoken names of − and + are translated in every catalog language.
 - [x] iOS shows none of the new controls, and its code paths for Chimes and previews are unchanged.
 - [x] `README.md` states the range from 5 %.
