@@ -4,6 +4,7 @@ import {
   CHIME_VOLUMES,
   DEFAULT_SETTINGS,
   INTERVALS,
+  VOLUME_REFERENCES,
 } from '@/constants'
 import { exceedsChimeSlotLimit } from '@/domain/chime-schedule'
 import type { ActiveWindow, Settings } from '@/types'
@@ -50,6 +51,9 @@ export function parseSettings(raw: string | null): Settings {
     chimeVolume: isOneOf(CHIME_VOLUMES, stored.chimeVolume)
       ? stored.chimeVolume
       : DEFAULT_SETTINGS.chimeVolume,
+    volumeReference: isOneOf(VOLUME_REFERENCES, stored.volumeReference)
+      ? stored.volumeReference
+      : DEFAULT_SETTINGS.volumeReference,
     chimeDuringOtherAudio: booleanOr(
       stored.chimeDuringOtherAudio,
       DEFAULT_SETTINGS.chimeDuringOtherAudio,

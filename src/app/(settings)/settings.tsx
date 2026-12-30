@@ -4,6 +4,7 @@ import { type JSX, useEffect, useState } from 'react'
 import { AppState, Platform } from 'react-native'
 import { SettingPicker } from '@/components/SettingPicker'
 import { SettingRow } from '@/components/SettingRow'
+import { VolumeReferenceChoice } from '@/components/VolumeReferenceChoice'
 import { VolumeSlider } from '@/components/VolumeSlider'
 import {
   ACTIVE_WINDOW_TIMES,
@@ -11,6 +12,7 @@ import {
   CHIME_VOLUME_STEP_DELAY_MS,
   INTERVALS,
   MAX_CHIME_SLOTS,
+  VOLUME_REFERENCES,
 } from '@/constants'
 import { exceedsChimeSlotLimit } from '@/domain/chime-schedule'
 import { useChimeSoundPreview } from '@/hooks/use-chime-sound-preview'
@@ -18,7 +20,7 @@ import { useSettings } from '@/hooks/use-settings'
 import { useStrings } from '@/hooks/use-strings'
 import { useTimeFormat } from '@/hooks/use-time-format'
 import { formatInterval } from '@/localization/formatters'
-import type { ActiveWindow, ChimeSound, ChimeVolume, Interval } from '@/types'
+import type { ActiveWindow, ChimeSound, ChimeVolume, Interval, VolumeReference } from '@/types'
 import { createDebounce } from '@/utils/debounce'
 
 const PLAY_ICON = Icon.select({
@@ -81,6 +83,15 @@ export default function SettingsScreen(): JSX.Element | null {
     waitingPreview.run(() => previewChimeSound(sound, volume))
   }
 
+  function changeVolumeReference(
+    sound: ChimeSound,
+    volume: ChimeVolume,
+    volumeReference: VolumeReference,
+  ): void {
+    void updateSettings({ volumeReference })
+    previewImmediately(sound, volume)
+  }
+
   const intervalOptions = INTERVALS.map((minutes) => ({
     label: formatInterval(minutes, strings.units),
     value: minutes,
@@ -90,6 +101,11 @@ export default function SettingsScreen(): JSX.Element | null {
   const chimeSoundOptions = CHIME_SOUNDS.map((sound) => ({
     label: strings.chimeSounds[sound],
     value: sound,
+  }))
+
+  const volumeReferenceOptions = VOLUME_REFERENCES.map((reference) => ({
+    label: strings.volumeReferences[reference],
+    value: reference,
   }))
 
   return (
@@ -147,6 +163,12 @@ export default function SettingsScreen(): JSX.Element | null {
             value={chimeVolume}
             onRelease={(volume) => changeChimeVolume(chimeSound, volume)}
             onStep={(volume) => changeChimeVolumeByStep(chimeSound, volume)}
+          />
+          <VolumeReferenceChoice
+            label={strings.settings.volumeReference}
+            options={volumeReferenceOptions}
+            selectedValue={settings.volumeReference}
+            onValueChange={(reference) => changeVolumeReference(chimeSound, chimeVolume, reference)}
           />
           {Platform.OS === 'android' && (
             <Switch

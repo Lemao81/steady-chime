@@ -8,6 +8,7 @@ const stored: Settings = {
   activeWindow: { start: 22 * 60, end: 2 * 60 },
   chimeSound: 'soft-bell',
   chimeVolume: 40,
+  volumeReference: 'notification',
   chimeDuringOtherAudio: false,
   vibrateWithSound: true,
   vibrateInVibrateMode: true,
@@ -21,6 +22,7 @@ describe('parseSettings', () => {
       activeWindow: { start: 8 * 60, end: 22 * 60 },
       chimeSound: 'triangle-chime',
       chimeVolume: 70,
+      volumeReference: 'alarm',
       chimeDuringOtherAudio: true,
       vibrateWithSound: false,
       vibrateInVibrateMode: false,
@@ -107,6 +109,28 @@ describe('parseSettings', () => {
 
     expect(parseSettings(raw)).toEqual({ ...stored, chimeVolume: 70 })
   })
+
+  test.each(['alarm', 'notification'])(
+    'restores a stored Volume Reference of %s',
+    (volumeReference) => {
+      const raw = JSON.stringify({ ...stored, volumeReference })
+
+      expect(parseSettings(raw)).toEqual({ ...stored, volumeReference })
+    },
+  )
+
+  test.each([
+    ['missing', undefined],
+    ['unknown', 'media'],
+    ['non-string', 1],
+  ])(
+    'falls back to alarm for a %s Volume Reference and keeps the other fields',
+    (_, volumeReference) => {
+      const raw = JSON.stringify({ ...stored, volumeReference })
+
+      expect(parseSettings(raw)).toEqual({ ...stored, volumeReference: 'alarm' })
+    },
+  )
 
   test('rejects an Active Window off the 15 minute grid', () => {
     const raw = JSON.stringify({ ...stored, activeWindow: { start: 8 * 60 + 5, end: 22 * 60 } })

@@ -14,6 +14,6 @@ When the last step of an issue is ticked, set the issue's `Status:` to `resolved
 
 ## [02 Volume Reference: alarm or notification volume](issues/02-volume-reference.md)
 
-- [ ] 2.1 "Volume relative to" choice
+- [x] 2.1 "Volume relative to" choice
 - [ ] 2.2 🔧 Play at the chosen phone volume
 - [ ] 2.3 🔧 No sound when Android mutes notification sounds

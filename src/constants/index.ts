@@ -47,6 +47,8 @@ export const CHIME_VOLUMES = [
   5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100,
 ] as const
 
+export const VOLUME_REFERENCES = ['alarm', 'notification'] as const
+
 export const CHIME_VOLUME_STEP_DELAY_MS = 500
 
 export const CHIME_VIBRATION_PATTERN = [0, 250, 250, 250]
@@ -62,6 +64,7 @@ export const DEFAULT_SETTINGS: Settings = {
   activeWindow: { start: 8 * 60, end: 22 * 60 },
   chimeSound: 'triangle-chime',
   chimeVolume: 70,
+  volumeReference: 'alarm',
   chimeDuringOtherAudio: true,
   vibrateWithSound: false,
   vibrateInVibrateMode: false,
@@ -73,3 +76,5 @@ export const LANGUAGES = ['en', 'de'] as const
 export const FALLBACK_LANGUAGE: Language = 'en'
 
 export const SETTING_LABEL_WIDTH = 120
+
+export const RADIO_ROW_MIN_HEIGHT = 48

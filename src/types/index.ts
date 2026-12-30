@@ -4,6 +4,7 @@ import type {
   CHIME_VOLUMES,
   INTERVALS,
   LANGUAGES,
+  VOLUME_REFERENCES,
 } from '@/constants'
 
 export type Interval = (typeof INTERVALS)[number]
@@ -28,6 +29,8 @@ export type ChimeVolume = (typeof CHIME_VOLUMES)[number]
 
 export type ChimeVolumeStep = -1 | 1
 
+export type VolumeReference = (typeof VOLUME_REFERENCES)[number]
+
 export type NotificationPermission = 'granted' | 'denied' | 'undetermined'
 
 export type ChimePermissions = {
@@ -42,6 +45,7 @@ export type Settings = {
   activeWindow: ActiveWindow
   chimeSound: ChimeSound
   chimeVolume: ChimeVolume
+  volumeReference: VolumeReference
   chimeDuringOtherAudio: boolean
   vibrateWithSound: boolean
   vibrateInVibrateMode: boolean
@@ -72,6 +76,13 @@ export type VolumeSliderProps = {
   onStep: (volume: ChimeVolume) => void
 }
 
+export type VolumeReferenceChoiceProps = {
+  label: string
+  options: readonly PickerOption<VolumeReference>[]
+  selectedValue: VolumeReference
+  onValueChange: (value: VolumeReference) => void
+}
+
 export type ChimeSoundPreview = (sound: ChimeSound, volume: ChimeVolume) => void
 
 export type Language = (typeof LANGUAGES)[number]
@@ -98,6 +109,7 @@ export type Strings = {
     chimeVolume: string
     decreaseChimeVolume: string
     increaseChimeVolume: string
+    volumeReference: string
     chimeDuringOtherAudio: string
     vibrateWithSound: string
     vibrateInVibrateMode: string
@@ -112,6 +124,7 @@ export type Strings = {
     playingChime: string
   }
   chimeSounds: Record<ChimeSound, string>
+  volumeReferences: Record<VolumeReference, string>
   units: {
     minutes: string
     hours: string

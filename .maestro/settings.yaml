@@ -29,9 +29,40 @@ appId: com.lemao81.steadychime.dev
     id: increase-chime-volume
 - assertVisible: 70 %
 - assertVisible:
-    text: Chime during other audio
+    text: Volume relative to
     below:
       id: chime-volume-slider
+- assertVisible:
+    text: Alarm volume
+    below:
+      text: Volume relative to
+- assertVisible:
+    text: Notification volume
+    below:
+      text: Alarm volume
+- assertVisible:
+    id: volume-reference-alarm
+    checked: true
+- tapOn: Notification volume
+- assertVisible:
+    id: volume-reference-notification
+    checked: true
+- assertVisible:
+    id: volume-reference-alarm
+    checked: false
+- assertVisible: 70 %
+- tapOn: Alarm volume
+- assertVisible:
+    id: volume-reference-alarm
+    checked: true
+- scrollUntilVisible:
+    element: Chime during other audio
+- assertVisible:
+    text: Chime during other audio
+    below:
+      text: Notification volume
+- scrollUntilVisible:
+    element: Vibrate in vibrate mode
 - assertVisible:
     text: Vibrate with sound
     below:
@@ -40,6 +71,9 @@ appId: com.lemao81.steadychime.dev
     text: Vibrate in vibrate mode
     below:
       text: Vibrate with sound
+- scrollUntilVisible:
+    element: 30 min
+    direction: UP
 - tapOn: 30 min
 - tapOn: 1 h
 - tapOn: (8:00 AM|08:00)
