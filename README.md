@@ -25,6 +25,16 @@ pnpm test               # unit tests (Vitest)
 pnpm test:e2e           # end-to-end flows (Maestro) on a connected phone
 ```
 
+The Android scripts above are for a phone connected over USB. An Android emulator has scripts of its own:
+
+| Task | Phone | Emulator |
+| --- | --- | --- |
+| Build and install the dev build, then start Metro: the first time and after native changes | `pnpm android:run:dev` | `pnpm android:run:dev:emulator` |
+| Start Metro for an installed dev build | `pnpm android:start:dev` | `pnpm android:start:dev:emulator` |
+| Run the end-to-end flows while Metro is running | `pnpm test:e2e` | `pnpm test:e2e:emulator` |
+
+The phone reaches Metro through `adb reverse`, the emulator through `10.0.2.2`, its built-in address for the computer it runs on. Start the emulator yourself, and connect only one device at a time.
+
 Decisions are recorded in [docs/adr](docs/adr).
 
 ### Android tools
@@ -43,7 +53,7 @@ Open the `android` folder in the repo root; the native modules from `modules/` a
 
 ### E2E tests
 
-`pnpm test:e2e` needs Metro running (`pnpm android:start:dev`) and the phone connected over USB. When every flow fails at once with `DeviceServerDiedException`, Maestro's driver on the phone is stuck, usually after an interrupted run. Stop Metro with Ctrl+C in its terminal, run `pnpm test:e2e:reset` (uninstalls the driver and restarts adb), then start Metro again with `pnpm android:start:dev`, which also restores the `adb reverse` mapping.
+`pnpm test:e2e` needs Metro running (`pnpm android:start:dev`) and the phone connected over USB; for the emulator, use the scripts from the table under [Development](#development). When every flow fails at once with `DeviceServerDiedException`, Maestro's driver on the phone is stuck, usually after an interrupted run. Stop Metro with Ctrl+C in its terminal, run `pnpm test:e2e:reset` (uninstalls the driver and restarts adb), then start Metro again with `pnpm android:start:dev`, which also restores the `adb reverse` mapping.
 
 ## License
 

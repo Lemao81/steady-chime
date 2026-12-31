@@ -122,10 +122,8 @@ jobs:
 
       - name: Start Metro
         id: metro
-        env:
-          EXPO_PACKAGER_PROXY_URL: http://localhost:8081
         run: |
-          nohup pnpm start > "$RUNNER_TEMP/metro.log" 2>&1 &
+          nohup pnpm android:start:dev:emulator > "$RUNNER_TEMP/metro.log" 2>&1 &
           curl -fs --retry 60 --retry-connrefused --retry-delay 1 http://localhost:8081/status
 
       - name: Enable hardware acceleration
@@ -144,8 +142,7 @@ jobs:
           emulator-options: -no-window -gpu software -no-snapshot -noaudio -no-boot-anim
           script: |
             adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-            pnpm android:adb:reverse
-            pnpm test:e2e
+            pnpm test:e2e:emulator
 
       - name: Add the Metro log to the test results
         if: failure() && steps.metro.outcome != 'skipped'
