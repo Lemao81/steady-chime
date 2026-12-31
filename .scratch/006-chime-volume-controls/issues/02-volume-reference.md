@@ -26,8 +26,8 @@ On Android, a "Volume relative to" card directly below the volume card lets the 
 - [x] Robolectric: with "Chime during other audio" off, another app's alarm leads to a skip while a Chime Sound plays as a notification sound.
 - [x] Robolectric: with `notification`, notification volume 0 and Do Not Disturb each lead to no playback, no focus request and no service, for Chimes and previews.
 - [x] Robolectric: with `alarm`, a Chime allowed through Do Not Disturb and a preview in silent mode still play.
-- [ ] The Maestro settings flow shows both options between the slider and "Chime during other audio", and the other option can be selected.
-- [ ] The Maestro Chime flow still passes.
+- [x] The Maestro settings flow shows both options between the slider and "Chime during other audio", and the other option can be selected.
+- [x] The Maestro Chime flow still passes.
 - [ ] The heading and both options are translated in every catalog language, and a screen reader reads each radio button with its label.
 - [x] iOS shows none of the new controls, and its code paths for Chimes and previews are unchanged.
 - [x] `README.md` names the alarm and the notification volume.
