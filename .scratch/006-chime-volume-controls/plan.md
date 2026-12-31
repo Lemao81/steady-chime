@@ -16,4 +16,4 @@ When the last step of an issue is ticked, set the issue's `Status:` to `resolved
 
 - [x] 2.1 "Volume relative to" choice
 - [x] 2.2 🔧 Play at the chosen phone volume
-- [ ] 2.3 🔧 No sound when Android mutes notification sounds
+- [x] 2.3 🔧 No sound when Android mutes notification sounds

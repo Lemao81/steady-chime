@@ -19,7 +19,10 @@ object ChimePlayer {
   @Synchronized
   fun preview(context: Context, soundFile: String, volume: Int, volumeReference: VolumeReference) {
     stopPreview()
-    stopPreview = play(context, soundFile, volume, volumeReference)
+
+    if (!volumeReference.isMuted(context)) {
+      stopPreview = play(context, soundFile, volume, volumeReference)
+    }
   }
 
   fun play(

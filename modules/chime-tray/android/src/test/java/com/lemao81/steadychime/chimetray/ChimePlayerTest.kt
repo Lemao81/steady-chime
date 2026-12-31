@@ -1,5 +1,6 @@
 package com.lemao81.steadychime.chimetray
 
+import android.app.NotificationManager
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
@@ -23,13 +24,20 @@ import java.util.concurrent.TimeUnit
 @Config(sdk = [35])
 class ChimePlayerTest {
   private val application = RuntimeEnvironment.getApplication()
-  private val audioManager = shadowOf(application.getSystemService(AudioManager::class.java))
+  private val phoneAudio = application.getSystemService(AudioManager::class.java)
+  private val audioManager = shadowOf(phoneAudio)
+  private val notificationManager = application.getSystemService(NotificationManager::class.java)
   private val players = mutableListOf<ShadowMediaPlayer>()
 
   @Before
   fun provideSound() {
     ShadowMediaPlayer.setMediaInfoProvider { ShadowMediaPlayer.MediaInfo(CHIME_DURATION_MS, 0) }
     ShadowMediaPlayer.setCreateListener { _, player -> players.add(player) }
+  }
+
+  @Before
+  fun turnUpNotificationVolume() {
+    phoneAudio.setStreamVolume(AudioManager.STREAM_NOTIFICATION, NOTIFICATION_VOLUME, 0)
   }
 
   @After
@@ -111,6 +119,50 @@ class ChimePlayerTest {
     assertPreviewed(AudioAttributes.USAGE_NOTIFICATION)
   }
 
+  @Test
+  fun `a preview at the notification volume makes no sound while that volume is 0`() {
+    phoneAudio.setStreamVolume(AudioManager.STREAM_NOTIFICATION, 0, 0)
+
+    preview(VolumeReference.NOTIFICATION)
+
+    assertNotPreviewed()
+  }
+
+  @Test
+  fun `a preview at the notification volume makes no sound in Do Not Disturb`() {
+    turnOnDoNotDisturb()
+
+    preview(VolumeReference.NOTIFICATION)
+
+    assertNotPreviewed()
+  }
+
+  @Test
+  fun `a muted preview stops the previous one`() {
+    phoneAudio.setStreamVolume(AudioManager.STREAM_NOTIFICATION, 0, 0)
+    preview(VolumeReference.ALARM)
+
+    preview(VolumeReference.NOTIFICATION)
+
+    assertEquals(listOf(ShadowMediaPlayer.State.END), playerStates())
+  }
+
+  @Test
+  fun `a preview at the alarm volume plays in silent mode and Do Not Disturb`() {
+    phoneAudio.ringerMode = AudioManager.RINGER_MODE_SILENT
+    phoneAudio.setStreamVolume(AudioManager.STREAM_NOTIFICATION, 0, 0)
+    turnOnDoNotDisturb()
+
+    preview(VolumeReference.ALARM)
+
+    assertPreviewed(AudioAttributes.USAGE_ALARM)
+  }
+
+  private fun turnOnDoNotDisturb() {
+    shadowOf(notificationManager).setNotificationPolicyAccessGranted(true)
+    notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+  }
+
   private fun preview(volumeReference: VolumeReference = VolumeReference.ALARM) {
     ChimePlayer.preview(application, SOUND_FILE, VOLUME, volumeReference)
   }
@@ -123,6 +175,11 @@ class ChimePlayerTest {
     assertEquals("volume", VOLUME / 100f, player.leftVolume)
   }
 
+  private fun assertNotPreviewed() {
+    assertEquals("playbacks", 0, players.size)
+    assertNull("requested focus", audioManager.lastAudioFocusRequest)
+  }
+
   private fun requestedFocus(): AudioFocusRequest = audioManager.lastAudioFocusRequest.audioFocusRequest
 
   private fun playerStates(): List<ShadowMediaPlayer.State> = players.map { it.state }
@@ -131,5 +188,6 @@ class ChimePlayerTest {
     const val CHIME_DURATION_MS = 1000
     const val SOUND_FILE = "chime.wav"
     const val VOLUME = 50
+    const val NOTIFICATION_VOLUME = 5
   }
 }

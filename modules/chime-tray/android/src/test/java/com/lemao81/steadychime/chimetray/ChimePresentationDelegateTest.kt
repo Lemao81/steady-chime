@@ -1,18 +1,24 @@
 package com.lemao81.steadychime.chimetray
 
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.media.AudioAttributes
 import android.media.AudioManager
+import android.os.Vibrator
 import expo.modules.notifications.notifications.model.Notification
 import expo.modules.notifications.notifications.model.NotificationContent
 import expo.modules.notifications.notifications.model.NotificationRequest
 import expo.modules.notifications.notifications.triggers.ChannelAwareTrigger
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,19 +29,28 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowMediaPlayer
+import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ChimePresentationDelegateTest {
   private val application = RuntimeEnvironment.getApplication()
-  private val audioManager = shadowOf(application.getSystemService(AudioManager::class.java))
+  private val phoneAudio = application.getSystemService(AudioManager::class.java)
+  private val audioManager = shadowOf(phoneAudio)
+  private val notificationManager = application.getSystemService(NotificationManager::class.java)
   private val players = mutableListOf<ShadowMediaPlayer>()
+  private val chimeId = UUID.randomUUID().toString()
 
   @Before
   fun provideSound() {
     ShadowMediaPlayer.setMediaInfoProvider { ShadowMediaPlayer.MediaInfo(CHIME_DURATION_MS, 0) }
     ShadowMediaPlayer.setCreateListener { _, player -> players.add(player) }
+  }
+
+  @Before
+  fun turnUpNotificationVolume() {
+    phoneAudio.setStreamVolume(AudioManager.STREAM_NOTIFICATION, NOTIFICATION_VOLUME, 0)
   }
 
   @After
@@ -161,6 +176,101 @@ class ChimePresentationDelegateTest {
     assertPlayed(directly = 2, byService = 0)
   }
 
+  @Test
+  fun `makes no sound at the notification volume while that volume is 0`() {
+    muteNotificationVolume()
+
+    presentChime(volumeReference = "notification")
+
+    assertNoSound()
+  }
+
+  @Test
+  fun `makes no sound at the notification volume in Do Not Disturb that lets Chimes through`() {
+    turnOnDoNotDisturbLettingChimesThrough()
+
+    presentChime(volumeReference = "notification")
+
+    assertNoSound()
+  }
+
+  @Test
+  fun `does not start the service while the notification volume is 0`() {
+    muteNotificationVolume()
+    refuseFocus()
+    playOtherAudio()
+
+    presentChime(volumeReference = "notification")
+
+    assertNoSound()
+  }
+
+  @Test
+  fun `does not start the service in Do Not Disturb that lets Chimes through`() {
+    turnOnDoNotDisturbLettingChimesThrough()
+    refuseFocus()
+    playOtherAudio()
+
+    presentChime(volumeReference = "notification")
+
+    assertNoSound()
+  }
+
+  @Test
+  fun `plays at the alarm volume in Do Not Disturb that lets Chimes through`() {
+    muteNotificationVolume()
+    turnOnDoNotDisturbLettingChimesThrough()
+
+    presentChime(volumeReference = "alarm")
+
+    assertPlayedAs(AudioAttributes.USAGE_ALARM)
+  }
+
+  @Test
+  fun `shows the Chime during Other Audio when Do Not Disturb mutes the notification volume`() {
+    turnOnDoNotDisturbLettingChimesThrough()
+    playOtherAudio()
+
+    presentChime(chimeDuringOtherAudio = false, volumeReference = "notification")
+
+    assertShown()
+    assertNoSound()
+  }
+
+  @Test
+  fun `skips the Chime during Other Audio in Do Not Disturb that lets it sound at the alarm volume`() {
+    turnOnDoNotDisturbLettingChimesThrough()
+    playOtherAudio()
+
+    presentChime(chimeDuringOtherAudio = false, volumeReference = "alarm")
+
+    assertNoSound()
+  }
+
+  @Test
+  fun `vibrates in vibrate mode while Android mutes the notification volume`() {
+    muteNotificationVolume()
+    turnOnDoNotDisturbLettingChimesThrough()
+    phoneAudio.ringerMode = AudioManager.RINGER_MODE_VIBRATE
+
+    presentChime(volumeReference = "notification")
+
+    assertTrue("vibrates", shadowOf(application.getSystemService(Vibrator::class.java)).isVibrating)
+    assertNoSound()
+  }
+
+  private fun muteNotificationVolume() {
+    phoneAudio.setStreamVolume(AudioManager.STREAM_NOTIFICATION, 0, 0)
+  }
+
+  private fun turnOnDoNotDisturbLettingChimesThrough() {
+    val channel = NotificationChannel(CHANNEL_ID, "Chimes", NotificationManager.IMPORTANCE_DEFAULT)
+    channel.setBypassDnd(true)
+    notificationManager.createNotificationChannel(channel)
+    shadowOf(notificationManager).setNotificationPolicyAccessGranted(true)
+    notificationManager.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
+  }
+
   private fun refuseFocus() {
     audioManager.setNextFocusRequestResponse(AudioManager.AUDIOFOCUS_REQUEST_FAILED)
   }
@@ -191,8 +301,9 @@ class ChimePresentationDelegateTest {
       .put("volumeReference", volumeReference)
       .put("chimeDuringOtherAudio", chimeDuringOtherAudio)
       .put("playingChimeText", "Playing Chime")
+      .put("chimeVibrationPattern", JSONArray(listOf(0, 200)))
     val content = NotificationContent.Builder().setTitle("Chime").setBody(data).build()
-    val request = NotificationRequest("chime", content, ChannelAwareTrigger(null))
+    val request = NotificationRequest(chimeId, content, ChannelAwareTrigger(CHANNEL_ID))
 
     ChimePresentationDelegate(context).presentNotification(Notification(request), null)
   }
@@ -204,6 +315,23 @@ class ChimePresentationDelegateTest {
     assertEquals("played directly", directly, ChimePlayer.playingCount)
     assertEquals("played by the service", byService, startedServices)
   }
+
+  private fun assertNoSound() {
+    assertPlayed(directly = 0, byService = 0)
+    assertNull("requested focus", audioManager.lastAudioFocusRequest)
+  }
+
+  private fun assertShown() {
+    val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(SHOWN_WITHIN_S)
+
+    while (!isShown() && System.nanoTime() < deadline) {
+      Thread.sleep(10)
+    }
+
+    assertTrue("shown", isShown())
+  }
+
+  private fun isShown(): Boolean = notificationManager.activeNotifications.any { it.tag == chimeId }
 
   private fun assertPlayedAs(usage: Int) {
     val player = players.single()
@@ -218,5 +346,8 @@ class ChimePresentationDelegateTest {
     const val CHIME_DURATION_MS = 1000
     const val SOUND_FILE = "chime.wav"
     const val VOLUME = 50
+    const val NOTIFICATION_VOLUME = 5
+    const val CHANNEL_ID = "chimes"
+    const val SHOWN_WITHIN_S = 5L
   }
 }

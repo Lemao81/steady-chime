@@ -47,13 +47,19 @@ class ChimePresentationDelegate(context: Context) : ExpoPresentationDelegate(con
     return !chimeDuringOtherAudio &&
       ringerMode == AudioManager.RINGER_MODE_NORMAL &&
       !ChimeOutput.silencedByDoNotDisturb(context, channelId) &&
+      !volumeReference(data).isMutedByDoNotDisturb(context) &&
       OtherAudio.isPlaying(context)
   }
 
   private fun playSound(data: JSONObject) {
+    val volumeReference = volumeReference(data)
+
+    if (volumeReference.isMuted(context)) {
+      return
+    }
+
     val soundFile = data.optString(CHIME_SOUND_FILE_KEY)
     val volume = data.optInt(CHIME_VOLUME_KEY)
-    val volumeReference = VolumeReference.from(data.optString(VOLUME_REFERENCE_KEY))
     val focus = ChimeFocus.request(context, volumeReference)
     val playedByService = focus == null &&
       OtherAudio.isPlaying(context) &&
@@ -69,6 +75,9 @@ class ChimePresentationDelegate(context: Context) : ExpoPresentationDelegate(con
       ChimePlayer.play(context, soundFile, volume, volumeReference, focus)
     }
   }
+
+  private fun volumeReference(data: JSONObject?): VolumeReference =
+    VolumeReference.from(data?.optString(VOLUME_REFERENCE_KEY))
 
   private fun vibrationPattern(data: JSONObject): LongArray {
     val pattern = data.optJSONArray(CHIME_VIBRATION_PATTERN_KEY) ?: return LongArray(0)
