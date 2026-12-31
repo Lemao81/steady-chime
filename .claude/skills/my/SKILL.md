@@ -16,4 +16,6 @@ The user typed `/my $ARGUMENTS`. Match its first word to one command below and r
 - `retro` → read `.claude/skills/retro/SKILL.md` and follow it as if the user had typed `/retro everything since the previous /retro in this project's session logs (or since the first session, if there was none), across /clear and compaction, including sessions without plan steps. Start from what went sideways: check failures, my corrections, workarounds, claims later proven wrong. Then go through every category of the skill. Verify each root cause against the logs or the code before writing it down. Merge recurring findings; number them R1…. Treat every finding already in RETRO.md as dismissed: leave it out of the new text entirely. Append the result to RETRO.md in the repo root, below any text already in it.`
 - `clear` → in the repo root, empty `REVIEW.md` and cut `RETRO.md` down to the findings I dismissed: the heading `# Dismissed findings` and one bullet per finding (`- <finding>: <what happened and what was suggested, in one sentence>`), bullets from earlier clears included. Remove everything else from it.
 
+Read session logs with `node .claude/skills/my/session-log.mjs`; without arguments it prints its usage.
+
 When no command matches, list the commands above and stop.
