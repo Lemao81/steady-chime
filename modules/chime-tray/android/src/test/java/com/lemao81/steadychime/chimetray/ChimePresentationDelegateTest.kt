@@ -15,11 +15,10 @@ import expo.modules.notifications.notifications.model.NotificationRequest
 import expo.modules.notifications.notifications.triggers.ChannelAwareTrigger
 import org.json.JSONArray
 import org.json.JSONObject
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -27,37 +26,20 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowLooper
-import org.robolectric.shadows.ShadowMediaPlayer
 import java.util.UUID
 import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ChimePresentationDelegateTest {
+  @get:Rule
+  val chimeSounds = ChimeSoundRule()
+
   private val application = RuntimeEnvironment.getApplication()
   private val phoneAudio = application.getSystemService(AudioManager::class.java)
   private val audioManager = shadowOf(phoneAudio)
   private val notificationManager = application.getSystemService(NotificationManager::class.java)
-  private val players = mutableListOf<ShadowMediaPlayer>()
   private val chimeId = UUID.randomUUID().toString()
-
-  @Before
-  fun provideSound() {
-    ShadowMediaPlayer.setMediaInfoProvider { ShadowMediaPlayer.MediaInfo(CHIME_DURATION_MS, 0) }
-    ShadowMediaPlayer.setCreateListener { _, player -> players.add(player) }
-  }
-
-  @Before
-  fun turnUpNotificationVolume() {
-    phoneAudio.setStreamVolume(AudioManager.STREAM_NOTIFICATION, NOTIFICATION_VOLUME, 0)
-  }
-
-  @After
-  fun endChimes() {
-    ShadowLooper.idleMainLooper(CHIME_DURATION_MS.toLong(), TimeUnit.MILLISECONDS)
-    assertEquals(0, ChimePlayer.playingCount)
-  }
 
   @Test
   fun `plays directly when Android grants the focus`() {
@@ -127,21 +109,21 @@ class ChimePresentationDelegateTest {
   fun `plays at the alarm volume as an alarm sound`() {
     presentChime(volumeReference = "alarm")
 
-    assertPlayedAs(AudioAttributes.USAGE_ALARM)
+    chimeSounds.assertPlayedAs(AudioAttributes.USAGE_ALARM)
   }
 
   @Test
   fun `plays at the notification volume as a notification sound`() {
     presentChime(volumeReference = "notification")
 
-    assertPlayedAs(AudioAttributes.USAGE_NOTIFICATION)
+    chimeSounds.assertPlayedAs(AudioAttributes.USAGE_NOTIFICATION)
   }
 
   @Test
   fun `plays as an alarm sound without a Volume Reference`() {
     presentChime(volumeReference = null)
 
-    assertPlayedAs(AudioAttributes.USAGE_ALARM)
+    chimeSounds.assertPlayedAs(AudioAttributes.USAGE_ALARM)
   }
 
   @Test
@@ -153,7 +135,7 @@ class ChimePresentationDelegateTest {
 
     val intent = shadowOf(application).nextStartedService
     Robolectric.buildService(ChimePlaybackService::class.java, intent).create().startCommand(0, 1)
-    assertPlayedAs(AudioAttributes.USAGE_NOTIFICATION)
+    chimeSounds.assertPlayedAs(AudioAttributes.USAGE_NOTIFICATION)
   }
 
   @Test
@@ -223,7 +205,7 @@ class ChimePresentationDelegateTest {
 
     presentChime(volumeReference = "alarm")
 
-    assertPlayedAs(AudioAttributes.USAGE_ALARM)
+    chimeSounds.assertPlayedAs(AudioAttributes.USAGE_ALARM)
   }
 
   @Test
@@ -333,20 +315,7 @@ class ChimePresentationDelegateTest {
 
   private fun isShown(): Boolean = notificationManager.activeNotifications.any { it.tag == chimeId }
 
-  private fun assertPlayedAs(usage: Int) {
-    val player = players.single()
-    val requestedFocus = audioManager.lastAudioFocusRequest.audioFocusRequest
-
-    assertEquals("usage of the playback", usage, player.audioAttributes.usage)
-    assertEquals("usage of the focus", usage, requestedFocus.audioAttributes.usage)
-    assertEquals("volume", VOLUME / 100f, player.leftVolume)
-  }
-
   private companion object {
-    const val CHIME_DURATION_MS = 1000
-    const val SOUND_FILE = "chime.wav"
-    const val VOLUME = 50
-    const val NOTIFICATION_VOLUME = 5
     const val CHANNEL_ID = "chimes"
     const val SHOWN_WITHIN_S = 5L
   }

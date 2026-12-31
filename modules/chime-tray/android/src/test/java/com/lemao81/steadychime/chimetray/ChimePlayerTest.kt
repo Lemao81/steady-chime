@@ -4,47 +4,29 @@ import android.app.NotificationManager
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowLooper
 import org.robolectric.shadows.ShadowMediaPlayer
-import java.util.concurrent.TimeUnit
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
 class ChimePlayerTest {
+  @get:Rule
+  val chimeSounds = ChimeSoundRule()
+
   private val application = RuntimeEnvironment.getApplication()
   private val phoneAudio = application.getSystemService(AudioManager::class.java)
   private val audioManager = shadowOf(phoneAudio)
   private val notificationManager = application.getSystemService(NotificationManager::class.java)
-  private val players = mutableListOf<ShadowMediaPlayer>()
-
-  @Before
-  fun provideSound() {
-    ShadowMediaPlayer.setMediaInfoProvider { ShadowMediaPlayer.MediaInfo(CHIME_DURATION_MS, 0) }
-    ShadowMediaPlayer.setCreateListener { _, player -> players.add(player) }
-  }
-
-  @Before
-  fun turnUpNotificationVolume() {
-    phoneAudio.setStreamVolume(AudioManager.STREAM_NOTIFICATION, NOTIFICATION_VOLUME, 0)
-  }
-
-  @After
-  fun endChimes() {
-    ShadowLooper.idleMainLooper(CHIME_DURATION_MS.toLong(), TimeUnit.MILLISECONDS)
-    assertEquals(0, ChimePlayer.playingCount)
-  }
 
   @Test
   fun `a second preview stops the first`() {
@@ -81,7 +63,7 @@ class ChimePlayerTest {
   @Test
   fun `a preview plays after the previous one has ended`() {
     preview()
-    ShadowLooper.idleMainLooper(CHIME_DURATION_MS.toLong(), TimeUnit.MILLISECONDS)
+    chimeSounds.waitForEnd()
 
     preview()
 
@@ -109,14 +91,14 @@ class ChimePlayerTest {
   fun `a preview at the alarm volume plays and requests the focus as an alarm sound`() {
     preview(VolumeReference.ALARM)
 
-    assertPreviewed(AudioAttributes.USAGE_ALARM)
+    chimeSounds.assertPlayedAs(AudioAttributes.USAGE_ALARM)
   }
 
   @Test
   fun `a preview at the notification volume plays and requests the focus as a notification sound`() {
     preview(VolumeReference.NOTIFICATION)
 
-    assertPreviewed(AudioAttributes.USAGE_NOTIFICATION)
+    chimeSounds.assertPlayedAs(AudioAttributes.USAGE_NOTIFICATION)
   }
 
   @Test
@@ -155,7 +137,7 @@ class ChimePlayerTest {
 
     preview(VolumeReference.ALARM)
 
-    assertPreviewed(AudioAttributes.USAGE_ALARM)
+    chimeSounds.assertPlayedAs(AudioAttributes.USAGE_ALARM)
   }
 
   private fun turnOnDoNotDisturb() {
@@ -167,27 +149,12 @@ class ChimePlayerTest {
     ChimePlayer.preview(application, SOUND_FILE, VOLUME, volumeReference)
   }
 
-  private fun assertPreviewed(usage: Int) {
-    val player = players.single()
-
-    assertEquals("usage of the playback", usage, player.audioAttributes.usage)
-    assertEquals("usage of the focus", usage, requestedFocus().audioAttributes.usage)
-    assertEquals("volume", VOLUME / 100f, player.leftVolume)
-  }
-
   private fun assertNotPreviewed() {
-    assertEquals("playbacks", 0, players.size)
+    assertEquals("playbacks", 0, chimeSounds.players.size)
     assertNull("requested focus", audioManager.lastAudioFocusRequest)
   }
 
   private fun requestedFocus(): AudioFocusRequest = audioManager.lastAudioFocusRequest.audioFocusRequest
 
-  private fun playerStates(): List<ShadowMediaPlayer.State> = players.map { it.state }
-
-  private companion object {
-    const val CHIME_DURATION_MS = 1000
-    const val SOUND_FILE = "chime.wav"
-    const val VOLUME = 50
-    const val NOTIFICATION_VOLUME = 5
-  }
+  private fun playerStates(): List<ShadowMediaPlayer.State> = chimeSounds.players.map { it.state }
 }
