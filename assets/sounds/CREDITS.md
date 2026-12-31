@@ -1,7 +1,6 @@
 # Chime Sound credits
 
-The Chime Sounds in the first table are from [Freesound](https://freesound.org) and dedicated to the public domain under
-[CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Credit is not required but recorded here.
+The Chime Sounds in the first table are from [Freesound](https://freesound.org) and dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Credit is not required but recorded here.
 
 | File | Sound ID | English | German | Author | Source | License |
 | --- | --- | --- | --- | --- | --- | --- |
