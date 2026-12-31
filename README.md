@@ -54,7 +54,3 @@ Open the `android` folder in the repo root; the native modules from `modules/` a
 ### E2E tests
 
 `pnpm test:e2e` needs Metro running (`pnpm android:start:dev`) and the phone connected over USB; for the emulator, use the scripts from the table under [Development](#development). When every flow fails at once with `DeviceServerDiedException`, Maestro's driver on the phone is stuck, usually after an interrupted run. Stop Metro with Ctrl+C in its terminal, run `pnpm test:e2e:reset` (uninstalls the driver and restarts adb), then start Metro again with `pnpm android:start:dev`, which also restores the `adb reverse` mapping.
-
-## License
-
-[MIT](LICENSE)
