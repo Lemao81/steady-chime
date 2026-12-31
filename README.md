@@ -1,3 +1,5 @@
+<img src="assets/android-icon-foreground.png" alt="SteadyChime app icon" width="192">
+
 # SteadyChime
 
 A phone app that sounds a Chime at a fixed Interval, so people at home are reminded to repeat an action regularly. Built with Expo (SDK 57) for Android and iOS, in English and German.
