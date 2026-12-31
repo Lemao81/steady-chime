@@ -11,3 +11,4 @@
 - When a workflow runs Playwright or Maestro, upload the output on failure with `actions/upload-artifact`, named `test-results`, from `path: test-results/local/`, with `retention-days: 7`. Copy any other log a diagnosis needs (e.g. the dev server's) into that folder in a step right before the upload.
 - When a workflow uses `actions/upload-artifact`, leave its `if-no-files-found` unset.
 - Pin each action to the full `vX.Y.Z` tag of its newest release (`actions/checkout@v7.0.1`). List the tags with `git ls-remote --tags --refs https://github.com/<owner>/<repo>.git`, which works in a sandbox where `gh` has no login.
+- To diagnose a failed run, fetch its log and test results with the project's `gh:ci-results` script.
