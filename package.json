@@ -15,7 +15,7 @@
     "android:adb:unlock": "adb shell input keyevent KEYCODE_WAKEUP && adb shell wm dismiss-keyguard",
     "android:adb:lock": "adb shell input keyevent KEYCODE_SLEEP",
     "android:gradle:stop": "node scripts/stop-gradle.mjs",
-    "android:prebuild": "expo prebuild --clean --platform android",
+    "android:prebuild": "node scripts/clear-android.mjs && expo prebuild --clean --platform android",
     "android:uninstall:dev": "adb uninstall com.lemao81.steadychime.dev",
     "android:uninstall:release": "adb uninstall com.lemao81.steadychime",
     "android:reinstall:dev": "pnpm android:uninstall:dev || true && run-s android:gradle:stop android:prebuild android:run:dev",
